@@ -1,0 +1,1 @@
+SSAST_PATH = "/mnt/pami201/zhuyin/zoo/ssast/SSAST-Base-Patch-400.pth"

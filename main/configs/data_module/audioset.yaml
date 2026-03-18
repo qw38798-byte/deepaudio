@@ -1,0 +1,16 @@
+_target_: deepaudio.data_module.audioset.AudioSetDM
+sample_rate: 44100
+num_channels: 2
+duration: 10.
+return_label: true
+
+# all `dataloader_config`-like key are private,
+dataloader_config:
+    batch_size: 64
+    collate_fn:
+        _target_: deepaudio.data_module.collate_fn.AlignSegmentCollateFn
+        sample_rate: ${data_module.sample_rate}
+        duration: ${data_module.duration}
+
+# train_loader_config:
+#     batch_size: 16

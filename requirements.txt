@@ -1,0 +1,15 @@
+# torch
+# torchcodec
+# flash_attn
+hydra-core
+lightning
+matplotlib
+seaborn
+transformers
+descript-audio-codec
+flash-linear-attention
+modelscope
+wandb
+plotly
+flow_matching
+lmdb

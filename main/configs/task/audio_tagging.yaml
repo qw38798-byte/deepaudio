@@ -1,0 +1,5 @@
+_target_: deepaudio.task.audio_tagging.AudioTagging
+name: default_name
+workspace: ${experiment.workspace}
+num_classes: 632
+enable_compile: true

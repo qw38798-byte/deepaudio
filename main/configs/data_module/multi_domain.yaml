@@ -1,0 +1,10 @@
+_target_: deepaudio.data_module.FlexibleDataModule
+dataset:
+    _target_: deepaudio.datasets.multi_domain.MultiDomain
+    sample_rate: 44100
+    num_channels: 2
+    duration: 2.
+
+# all `dataloader_config`-like key are private,
+dataloader_config:
+    batch_size: 3

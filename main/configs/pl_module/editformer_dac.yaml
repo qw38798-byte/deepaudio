@@ -1,0 +1,6 @@
+_target_: deepaudio.pl_module.editformer.EditFormerLightningModule
+name: default_name
+workspace: ${experiment.workspace}
+codec_or_dict:
+    _target_: deepaudio.zoo.dac.DAC
+enable_compile: true

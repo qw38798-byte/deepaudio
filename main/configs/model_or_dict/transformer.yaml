@@ -1,0 +1,6 @@
+model_type: transformer
+config:
+    _target_: deepaudio.model.transformer.Config.from_kwargs
+    encoder_is_causal: false
+
+

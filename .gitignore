@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Personal
+notebook/
+tutorial
+
+# Editor
+.vscode/
+
+# Ignore names that start with a single underscore (not double underscore),
+# e.g. `_pretrained`, `_tmp_file`
+**/_[^_]*/
+**/_[^_]*
+
+# Local experiment scripts
+main/scripts/*
+
+# Large checkpoint artifacts
+*.ckpt

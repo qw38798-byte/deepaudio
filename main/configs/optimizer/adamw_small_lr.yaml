@@ -1,0 +1,4 @@
+_target_: deepaudio.pl_module.utils.OptimizerConfig
+name: ADAMW
+optimizer_kwargs:
+    lr: 1e-5

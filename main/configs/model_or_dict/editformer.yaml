@@ -1,0 +1,5 @@
+# configs/model/build_model.yaml
+_target_: deepaudio.model.editformer.EditFormer.from_kwargs
+expansion_rate: 4
+use_mhc: True
+dynamic_hc: True
