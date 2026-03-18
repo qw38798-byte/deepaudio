@@ -2,6 +2,9 @@
 
 本文档主要展示尚未正式发表的研究进展，已发表工作的相关内容将在后续补充。
 
+在线试听页面（带播放器控件）：
+[DynaCodec Audio Demo](https://rookiejune.github.io/deepaudio/audio-demo.html)
+
 ## 空间音频渲染
 
 **研究背景**

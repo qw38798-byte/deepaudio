@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DynaCodec Audio Demo</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #5b6678;
+      --line: #e7ebf1;
+      --accent: #0f6fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Avenir Next", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { margin: 0 0 20px; color: var(--muted); }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+    .track {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fcfdff;
+    }
+    .label {
+      font-size: 14px;
+      margin: 0 0 8px;
+      color: var(--muted);
+    }
+    audio {
+      width: 100%;
+      max-width: 100%;
+    }
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>DynaCodec Audio Demo</h1>
+    <p>以下音频来自仓库 <code>demo/codec/assets</code>，可直接在线试听。</p>
+
+    <section class="section">
+      <h2>环境声</h2>
+      <div class="track">
+        <div class="label">原始音频</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/environ/origin.mp3"></audio>
+      </div>
+      <div class="track">
+        <div class="label">DAC 重建</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/environ/recon.mp3"></audio>
+      </div>
+      <div class="track">
+        <div class="label">DynaCodec 重建</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/environ/recon.mp3"></audio>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>语音</h2>
+      <div class="track">
+        <div class="label">原始音频</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/speech/origin.mp3"></audio>
+      </div>
+      <div class="track">
+        <div class="label">DAC 重建</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/speech/recon.mp3"></audio>
+      </div>
+      <div class="track">
+        <div class="label">DynaCodec 重建</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/speech/recon.mp3"></audio>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>音乐</h2>
+      <div class="track">
+        <div class="label">原始音频</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/music/origin.mp3"></audio>
+      </div>
+      <div class="track">
+        <div class="label">DAC 重建</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/music/recon.mp3"></audio>
+      </div>
+      <div class="track">
+        <div class="label">DynaCodec 重建</div>
+        <audio controls preload="none" src="https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/music/recon.mp3"></audio>
+      </div>
+    </section>
+
+    <p>
+      返回仓库说明：
+      <a href="https://github.com/rookiejune/deepaudio/blob/main/demo/readme.md">demo/readme.md</a>
+    </p>
+  </main>
+</body>
+</html>
