@@ -87,20 +87,10 @@
 | DAC | 1.8269 | 0.6792 | 9.2646 |
 | DynaCodec (Ours) | **1.4213** | **0.6540** | **14.4307** |
 
-<audio controls>
-  <source src="codec/assets/dac/environ/origin.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (原始音频)
-</audio>
-
-<audio controls>
-  <source src="codec/assets/dac/environ/recon.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (DAC重建)
-</audio>
-
-<audio controls>
-  <source src="codec/assets/dynacodec/environ/recon.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (DynaCodec重建)
-</audio>
+试听链接：
+- [原始音频](./codec/assets/dac/environ/origin.mp3)
+- [DAC 重建](./codec/assets/dac/environ/recon.mp3)
+- [DynaCodec 重建](./codec/assets/dynacodec/environ/recon.mp3)
 
 #### 语音
 
@@ -109,20 +99,10 @@
 | DAC | 1.7756 | 0.6490 | 10.7192 |
 | DynaCodec (Ours) | **1.3633** | **0.4935** | **19.9973** |
 
-<audio controls>
-  <source src="codec/assets/dac/speech/origin.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (原始音频)
-</audio>
-
-<audio controls>
-  <source src="codec/assets/dac/speech/recon.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (DAC重建)
-</audio>
-
-<audio controls>
-  <source src="codec/assets/dynacodec/speech/recon.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (DynaCodec重建)
-</audio>
+试听链接：
+- [原始音频](./codec/assets/dac/speech/origin.mp3)
+- [DAC 重建](./codec/assets/dac/speech/recon.mp3)
+- [DynaCodec 重建](./codec/assets/dynacodec/speech/recon.mp3)
 
 #### 音乐
 
@@ -131,20 +111,10 @@
 | DAC | 1.9064 | 0.6183 | 10.8978 |
 | DynaCodec (Ours) | **1.8996** | 0.8578 | **16.4122** |
 
-<audio controls>
-  <source src="codec/assets/dac/music/origin.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (原始音频)
-</audio>
-
-<audio controls>
-  <source src="codec/assets/dac/music/recon.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (DAC重建)
-</audio>
-
-<audio controls>
-  <source src="codec/assets/dynacodec/music/recon.mp3" type="audio/mpeg">
-  Your browser does not support the audio element. (DynaCodec重建)
-</audio>
+试听链接：
+- [原始音频](./codec/assets/dac/music/origin.mp3)
+- [DAC 重建](./codec/assets/dac/music/recon.mp3)
+- [DynaCodec 重建](./codec/assets/dynacodec/music/recon.mp3)
 
 ---
 *注：音频播放顺序均为从上到下：原始音频 → DAC重建 → DynaCodec重建*
