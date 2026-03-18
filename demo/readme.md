@@ -88,9 +88,9 @@
 | DynaCodec (Ours) | **1.4213** | **0.6540** | **14.4307** |
 
 试听链接：
-- [原始音频](./codec/assets/dac/environ/origin.mp3)
-- [DAC 重建](./codec/assets/dac/environ/recon.mp3)
-- [DynaCodec 重建](./codec/assets/dynacodec/environ/recon.mp3)
+- [原始音频](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/environ/origin.mp3)
+- [DAC 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/environ/recon.mp3)
+- [DynaCodec 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/environ/recon.mp3)
 
 #### 语音
 
@@ -100,9 +100,9 @@
 | DynaCodec (Ours) | **1.3633** | **0.4935** | **19.9973** |
 
 试听链接：
-- [原始音频](./codec/assets/dac/speech/origin.mp3)
-- [DAC 重建](./codec/assets/dac/speech/recon.mp3)
-- [DynaCodec 重建](./codec/assets/dynacodec/speech/recon.mp3)
+- [原始音频](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/speech/origin.mp3)
+- [DAC 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/speech/recon.mp3)
+- [DynaCodec 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/speech/recon.mp3)
 
 #### 音乐
 
@@ -112,9 +112,9 @@
 | DynaCodec (Ours) | **1.8996** | 0.8578 | **16.4122** |
 
 试听链接：
-- [原始音频](./codec/assets/dac/music/origin.mp3)
-- [DAC 重建](./codec/assets/dac/music/recon.mp3)
-- [DynaCodec 重建](./codec/assets/dynacodec/music/recon.mp3)
+- [原始音频](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/music/origin.mp3)
+- [DAC 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/music/recon.mp3)
+- [DynaCodec 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/music/recon.mp3)
 
 ---
 *注：音频播放顺序均为从上到下：原始音频 → DAC重建 → DynaCodec重建*
