@@ -2,9 +2,6 @@
 
 本文档主要展示尚未正式发表的研究进展，已发表工作的相关内容将在后续补充。
 
-在线试听页面（带播放器控件）：
-[DynaCodec Audio Demo](https://rookiejune.github.io/deepaudio/audio-demo.html)
-
 ## 空间音频渲染
 
 **研究背景**
@@ -83,6 +80,9 @@
 
 ### 实验结果对比
 
+在线试听页面：
+[DynaCodec Audio Demo](https://rookiejune.github.io/deepaudio/audio-demo.html)
+
 #### 环境声
 
 | 模型 | mel ↓ | stft ↓ | si_snr ↑ |
@@ -119,5 +119,3 @@
 - [DAC 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/music/recon.mp3)
 - [DynaCodec 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/music/recon.mp3)
 
----
-*注：音频播放顺序均为从上到下：原始音频 → DAC重建 → DynaCodec重建*
