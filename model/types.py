@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 
 
-class MODEL(StrEnum):
+class ModelName(StrEnum):
     _DYNACODEC: str = auto()
     DYNACODEC: str = auto()
     TRANSFORMER: str = auto()

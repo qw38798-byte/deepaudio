@@ -5,14 +5,14 @@ import torch
 from torch import nn, Tensor, Size
 
 from .moe import MoE, Router
-from .expert import EXPERT, ExpertRegistry
+from .expert import ExpertType, ExpertRegistry
 
 
 @dataclass
 class ProjectorConfig:
     in_features: int
     out_features: int
-    expert_type: EXPERT = EXPERT.FFN
+    expert_type: ExpertType = ExpertType.FFN
     num_experts: Optional[int] = None
     top_k: Optional[int] = None
     use_adt: bool = False
@@ -60,7 +60,7 @@ class Projector(nn.Module):
         cls,
         in_features: int,
         out_features: int,
-        expert_type: EXPERT = EXPERT.FFN,
+        expert_type: ExpertType = ExpertType.FFN,
         num_experts: Optional[int] = None,
         top_k: Optional[int] = None,
         use_adt: bool = False,

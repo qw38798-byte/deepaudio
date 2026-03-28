@@ -3,7 +3,7 @@ from dataclasses import dataclass, field, asdict
 
 from torch import nn, Tensor
 
-from deepaudio.module import Norm, NORM
+from deepaudio.module import Norm, NormType
 from deepaudio.module.attention import Attention, KernelBackend
 from deepaudio.module.modulation.norm import AdaNorm
 from deepaudio.module.hyper_connection import HyperConnection
@@ -15,7 +15,7 @@ from .config import AttentionConfig, HyperConnectionConfig, DeepEmbedConfig
 @dataclass
 class LayerConfig:
     hidden_size: int
-    norm_type: NORM | str = NORM.RMS
+    norm_type: NormType | str = NormType.RMS
     attention_config: AttentionConfig = field(default_factory=AttentionConfig)
     hyper_connection_config: HyperConnectionConfig = field(default_factory=HyperConnectionConfig)
     deed_embed_config: DeepEmbedConfig = field(default_factory=DeepEmbedConfig)
@@ -141,7 +141,7 @@ class TransformerEncoder(nn.Module):
         cls,
         num_layers: int,
         hidden_size: int,
-        norm_type: NORM | str = NORM.RMS,
+        norm_type: NormType | str = NormType.RMS,
         causal: bool = False,
         num_heads: int = 8,
         num_kv_heads: Optional[int] = None,
@@ -197,7 +197,7 @@ class TransformerEncoder(nn.Module):
         cls,
         num_layers: int,
         hidden_size: int,
-        norm_type: NORM | str = NORM.RMS,
+        norm_type: NormType | str = NormType.RMS,
         causal: bool = False,
         num_heads: int = 8,
         num_kv_heads: Optional[int] = None,

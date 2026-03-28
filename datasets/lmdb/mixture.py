@@ -8,7 +8,7 @@ from typing import Tuple, List, Optional
 
 from deepaudio.environ import DEFAULT_WORKSPACE
 from deepaudio.module.audio import AudioAugment
-from .types import STEM, LABEL, DATASET, stem_to_labels
+from .types import StemName, LabelName, DatasetName, stem_to_labels
 from .base import Base
 
 
@@ -25,7 +25,7 @@ class Mixture(Base):
         - Apply different augmentations to targets vs. input mixtures
 
     New Args:
-        - target_list: List of STEM types that can be used as separation targets
+        - target_list: List of StemName types that can be used as separation targets
         - stems_range: Range of number of stems to mix (int or tuple for min/max)
         - mix_augment: Augment object for augmenting mixtures
     """
@@ -35,12 +35,12 @@ class Mixture(Base):
         self,
         num_channels: int = 2,
         dataset_dir: Path = f"{DEFAULT_WORKSPACE}/lmdb",
-        dataset_list: Tuple[DATASET] = (DATASET.MUSDB_HQ, DATASET.RAWSTEMS),
+        dataset_list: Tuple[DatasetName] = (DatasetName.MUSDB_HQ, DatasetName.RAWSTEMS),
         augment: AudioAugment = None,
-        target_list: List[STEM] = (
-            STEM.VOCALS,
-            STEM.BASS,
-            STEM.RHYTHM,
+        target_list: List[StemName] = (
+            StemName.VOCALS,
+            StemName.BASS,
+            StemName.RHYTHM,
         ),
         stems_range: int | Tuple[int] = (2, 6),  # Mix between 2-5 stems
         mix_augment: Optional[AudioAugment] = None,
@@ -61,15 +61,15 @@ class Mixture(Base):
 
         # Build reverse lookup: label -> list of track names containing that label
         if self.target_list is not None:
-            self.label_to_name_list = {label: [] for label in LABEL}
+            self.label_to_name_list = {label: [] for label in LabelName}
             for name in self.name_list:
                 for label in list(self.profiles[name].keys()):
                     if self.profiles[name][label] > 0:
-                        self.label_to_name_list[LABEL.get(label)].append(name)
+                        self.label_to_name_list[LabelName.get(label)].append(name)
 
         # Setup stem mappings
         self.target_list = sorted(self.target_list)
-        self.stem_list = sorted([stem for stem in STEM])
+        self.stem_list = sorted([stem for stem in StemName])
         self.stem_to_index = {stem: i for i, stem in enumerate(self.stem_list)}
 
     def _choice_tracks(self, n_stems: int):
@@ -88,13 +88,13 @@ class Mixture(Base):
         while len(track_list) < n_stems:
             track, label = self._choice_track()
             track_list.append(track)
-            label_list.append(STEM.get(label))
+            label_list.append(StemName.get(label))
 
         return track_list, label_list
 
-    def _stem_to_tensor(self, stem_list: List[STEM]):
+    def _stem_to_tensor(self, stem_list: List[StemName]):
         """
-        Convert list of STEM labels to tensor of indices.
+        Convert list of StemName labels to tensor of indices.
         """
         index_list = [self.stem_to_index.get(stem, self.UDF) for stem in stem_list]
         return torch.tensor(index_list, dtype=torch.int)
@@ -154,7 +154,7 @@ class Mixture(Base):
         name = random.choice(self.label_to_name_list[label])
         waveform = self._load_track(name, label)
 
-        return waveform, STEM.get(label)
+        return waveform, StemName.get(label)
 
     @torch.no_grad()
     def __getitem__(self, _):

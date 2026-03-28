@@ -5,12 +5,12 @@ import random
 from torch.utils.data import Dataset
 from typing import Tuple
 from dataclasses import dataclass
-from deepaudio.utils.types import LABEL
+from deepaudio.utils.types import LabelName
 
 
 @dataclass(eq=False)
 class DAC(Dataset):
-    label_list: Tuple[LABEL] = (LABEL.BASS, LABEL.DRUMS, LABEL.OTHER, LABEL.VOCALS)
+    label_list: Tuple[LabelName] = (LabelName.BASS, LabelName.DRUMS, LabelName.OTHER, LabelName.VOCALS)
     dataset_dir: str = "/mnt/pami14/zhuyin/workspace/lmdb/dac"
     def __post_init__(
         self,

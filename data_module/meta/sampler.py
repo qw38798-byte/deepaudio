@@ -7,7 +7,9 @@ from torch.utils.data import DistributedSampler
 from dataclasses import dataclass, field
 from typing import List, Tuple
 from pathlib import Path
-from deepaudio.utils.types import DATASET, LABEL, KEY
+from deepaudio.utils.types import DatasetName, LabelName, KEY
+
+META_DIRNAME = "meta"
 
 @dataclass(eq=False)
 class BatchSampler:
@@ -15,8 +17,8 @@ class BatchSampler:
     workspace: str = "workspace"
     num_sources: int = None
     sample_per_source: bool = True
-    sources: Tuple[LABEL] = (LABEL.BASS, LABEL.DRUMS, LABEL.OTHER, LABEL.VOCALS)
-    datasets: Tuple[DATASET] =(DATASET.MUSDB_HQ,)
+    sources: Tuple[LabelName] = (LabelName.BASS, LabelName.DRUMS, LabelName.OTHER, LabelName.VOCALS)
+    datasets: Tuple[DatasetName] =(DatasetName.MUSDB_HQ,)
     num_replicas: int = None
     rank: int = None
     def __post_init__(self):
@@ -33,7 +35,7 @@ class BatchSampler:
             }
 
             for meta in self._meta_list:
-                self._meta_list_per_source[meta[KEY.LABEL]].append(meta)
+                self._meta_list_per_source[meta[KEY.LabelName]].append(meta)
 
             self.num_samples_per_source = {
                 source: len(self._meta_list_per_source[source])
@@ -52,7 +54,7 @@ class BatchSampler:
         meta_list = []
 
         for dataset in self.datasets:
-            csv_path = self.workspace / DATASET.META / "indices" / dataset / "train.csv"
+            csv_path = self.workspace / META_DIRNAME / "indices" / dataset / "train.csv"
             df = pd.read_csv(csv_path)
             meta_list += df.to_dict(orient="records")
         return meta_list

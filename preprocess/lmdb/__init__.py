@@ -1,4 +1,4 @@
-from .types import DATASET
+from .types import DatasetName
 from .registry import ProcessorRegistry
 from .base import Base
 from .daps import DAPSProcessor
@@ -11,7 +11,7 @@ from .common_voice import CommonVoiceProcessor
 from .dac import DACProcessor
 
 __all__ = [
-    "DATASET",
+    "DatasetName",
     "ProcessorRegistry",
     "Base",
 ]

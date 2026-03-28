@@ -4,7 +4,7 @@ from typing import Tuple, Optional, Literal, Dict
 from torch import nn, Tensor
 from transformers.cache_utils import Cache
 
-from deepaudio.module.norm import NORM
+from deepaudio.module.norm import NormType
 from deepaudio.module.attention import KernelBackend
 
 from ..protocol import GridFormer as _GridFormer
@@ -91,7 +91,7 @@ class GridFormer(nn.Module, _GridFormer):
         grid_layers: int = 8,
         window_size: Tuple[int, int] = (-8, 0),
         aggregation: Literal["first", "mean"] = "mean",
-        norm_type: NORM | str = NORM.RMS,
+        norm_type: NormType | str = NormType.RMS,
         num_heads: int = 8,
         num_kv_heads: int | None = None,
         expansion_rate: Optional[int] = None,

@@ -2,7 +2,7 @@ import torch
 from torch import nn, Tensor
 from einops import rearrange
 
-from ..expert import ExpertRegistry, EXPERT
+from ..expert import ExpertRegistry, ExpertType
 from .router import Router
 
 
@@ -23,7 +23,7 @@ class MoE(nn.Module):
         in_features: int,
         out_features: int,
         *,
-        expert_type: EXPERT = EXPERT.FFN,
+        expert_type: ExpertType = ExpertType.FFN,
         num_experts: int = 32,
         top_k: int = 2,
         router: Router = None,

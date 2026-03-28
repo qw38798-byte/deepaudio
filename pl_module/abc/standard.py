@@ -7,6 +7,7 @@ import torch
 from torch import nn, Tensor
 
 from deepaudio.model import ModelRegistry, load_weights
+from deepaudio.protocol.model import Model
 
 from .base import BaseLightningModule
 
@@ -16,6 +17,7 @@ def exists(val):
 
 
 class LightningModuleAdapter(BaseLightningModule):
+    model: Model
     def __init__(
         self,
         model_or_dict: Union[nn.Module, Dict[str, Any]] = None,

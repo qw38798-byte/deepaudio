@@ -11,14 +11,14 @@ Prompt: TypeAlias = str
 Device: TypeAlias = str
 
 
-class LLM(StrEnum):
+class LlmType(StrEnum):
     BERT = auto()
 
 
 class LanguageHelper(nn.Module):
     def __init__(
         self,
-        language_model_type: LLM = LLM.BERT,
+        language_model_type: LlmType = LlmType.BERT,
         frozen: bool = True,
     ):
         super().__init__()
@@ -39,10 +39,10 @@ class LanguageHelper(nn.Module):
 
     def init_language_model(
         self,
-        language_model_type: LLM = LLM.BERT
+        language_model_type: LlmType = LlmType.BERT
     ):
         match language_model_type:
-            case LLM.BERT:
+            case LlmType.BERT:
                 from modelscope import BertTokenizer, BertModel
                 tokenizer = BertTokenizer.from_pretrained('google-bert/bert-base-uncased')
                 model = BertModel.from_pretrained("google-bert/bert-base-uncased")

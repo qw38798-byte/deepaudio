@@ -1,3 +1,3 @@
 from .callback import CallbackConfig
-from .optimizer import OptimizerConfig, OPTIMIZER
-from .scheduler import SchedulerConfig, SCHEDULER
+from .optimizer import OptimizerConfig, OptimizerType
+from .scheduler import SchedulerConfig, SchedulerType

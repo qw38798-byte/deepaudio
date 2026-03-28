@@ -7,7 +7,7 @@ from einops import rearrange
 
 from deepaudio.loss.protocol import GAN
 
-from .types import MODEL
+from .types import GanType
 
 
 class HingeGAN:
@@ -57,13 +57,13 @@ class GANMixin:
     _feature_loss: Callable[[Tensor, Tensor], Tensor] = staticmethod(nn.functional.l1_loss)
     _gradient_penalty: Optional[float] = None
 
-    def set_gan(self, name: MODEL, gradient_penalty: Optional[float] = None):
+    def set_gan(self, name: GanType, gradient_penalty: Optional[float] = None):
         match name:
-            case MODEL.Hinge:
+            case GanType.Hinge:
                 cls = HingeGAN
-            case MODEL.LSGAN:
+            case GanType.LSGAN:
                 cls = LSGAN
-            case MODEL.WGAN:
+            case GanType.WGAN:
                 cls = WGAN
             case _:
                 raise ValueError(f"Unknown GAN type: {cls}")

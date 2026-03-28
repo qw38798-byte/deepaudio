@@ -2,8 +2,8 @@ from typing import Optional
 
 from torch import nn, Size, Tensor
 
-from ..norm import NORM, Norm
-from ..act import ACT, Act
+from ..norm import NormType, Norm
+from ..act import ActType, Act
 
 
 class ConvBlock(nn.Module):
@@ -21,8 +21,8 @@ class ConvBlock(nn.Module):
         padding_mode: str = "zeros",
         output_padding: Optional[int] = None,
         is_transpose: bool = False,
-        norm_type: NORM = NORM.GROUP,
-        act_type: ACT = ACT.RELU,
+        norm_type: NormType = NormType.GROUP,
+        act_type: ActType = ActType.RELU,
         pre_norm: bool = True,
         weight_norm: bool = False,
         spectral_norm: bool = False,

@@ -10,11 +10,11 @@ from deepaudio.datasets.daps import DAPS
 from torchaudio.datasets.musdb_hq import MUSDB_HQ
 from deepaudio.datasets.audioset import AudioSet
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 
-@ProcessorRegistry.register(DATASET.DAC)
+@ProcessorRegistry.register(DatasetName.DAC)
 class DACProcessor(DatasetProcessor):
     """
     For evaluation, we use the evaluation segments from AudioSet [14],

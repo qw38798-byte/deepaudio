@@ -4,14 +4,14 @@ from torch import Tensor
 from torchaudio.datasets import MUSDB_HQ
 from tqdm import tqdm
 
-from deepaudio.datasets.types import DATASET
+from deepaudio.datasets.types import DatasetName
 from deepaudio.environ import MUSDBHQ_DATASET_DIR
 from deepaudio.wrapper import utils
 
 from ..module import CodecWrapper
 
 
-@CodecWrapper.register(DATASET.MUSDB_HQ)
+@CodecWrapper.register(DatasetName.MUSDB_HQ)
 def eval_musdbhq(
     self: CodecWrapper,
     save_dir: Path = None,

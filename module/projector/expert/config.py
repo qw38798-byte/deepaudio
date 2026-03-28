@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 import torch
 from torch import Tensor
 
-from deepaudio.module import ACT, NORM
+from deepaudio.module import ActType, NormType
 
 
 @dataclass
@@ -27,16 +27,16 @@ class FFNConfig:
             If None, it is set to 4 * in_features (following transformer conventions).
         num_layers (int): The number of layers in the network.
             Must be at least 2. Defaults to 2 (single hidden layer).
-        norm_type (NORM): The type of normalization. Defaults to None.
-        act_type (ACT): The type of activation function. Defaults to ACT.GELU.
+        norm_type (NormType): The type of normalization. Defaults to None.
+        act_type (ActType): The type of activation function. Defaults to ActType.GELU.
     """
     in_features: int
     out_features: int
     bias: bool = True
     dim_feedforward: Optional[int] = None
     num_layers: int = 2
-    norm_type: NORM = None
-    act_type: ACT = ACT.GELU
+    norm_type: NormType = None
+    act_type: ActType = ActType.GELU
     dropout: Optional[float] = None
 
     weight_norm: bool = False
@@ -61,7 +61,7 @@ class KANConfig:
     enable_standalone_scale_spline: bool = True
     grid_eps: float = 0.02
     grid_range: Tuple[int, int] = (-1, 1)
-    act_type: ACT = ACT.SILU
+    act_type: ActType = ActType.SILU
     h: Optional[int] = field(init=False, default=None)
     grid: Optional[Tensor] = field(init=False, default=None)
     def __post_init__(self):

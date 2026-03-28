@@ -1,9 +1,9 @@
 from torch import nn, Tensor
 from einops import reduce
 
-from ..act import ACT, Act
+from ..act import ActType, Act
 from ..dirichlet_tempering import ADT
-from ..norm import NORM, Norm
+from ..norm import NormType, Norm
 
 
 class ADTRouter(nn.Module):
@@ -11,8 +11,8 @@ class ADTRouter(nn.Module):
         self,
         channels: int,
         num_experts: int,
-        norm_type: NORM = NORM.RMS,
-        act_type: ACT = ACT.SILU,
+        norm_type: NormType = NormType.RMS,
+        act_type: ActType = ActType.SILU,
         **adt_kwargs
     ):
         super().__init__()

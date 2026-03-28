@@ -1,6 +1,6 @@
-from .act import ACT, Act
-from .norm import NORM, Norm
-from .projector import EXPERT
+from .act import ActType, Act
+from .norm import NormType, Norm
+from .projector import ExpertType
 
 try:
     from . import config

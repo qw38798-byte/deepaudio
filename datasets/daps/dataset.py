@@ -9,7 +9,7 @@ from torch.utils.data import Dataset
 from deepaudio.environ import DAPS_DATASET_DIR
 
 from ..utils import SegmentMixin
-from ..registry import DatasetRegistry, DATASET
+from ..registry import DatasetRegistry, DatasetName
 
 
 SUBSETS = [
@@ -36,7 +36,7 @@ def filter(subset: Path):
     return sorted([file for file in subset.glob("*.wav") if not file.name.startswith("._")])
 
 
-@DatasetRegistry.register(DATASET.DAPS)
+@DatasetRegistry.register(DatasetName.DAPS)
 class DAPS(SegmentMixin, Dataset):
     """
     The DAPS (Device and Produced Speech) dataset is a comprehensive collection designed

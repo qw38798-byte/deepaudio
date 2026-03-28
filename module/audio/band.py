@@ -18,8 +18,8 @@ from einops import rearrange  # For tensor reshaping operations
 
 from ..wrapper import group_apply
 from ..projector import Projector
-from ..act import ACT, Act
-from ..norm import NORM, Norm
+from ..act import ActType, Act
+from ..norm import NormType, Norm
 
 # Pre-defined bandwidth allocation patterns for common FFT sizes
 # These patterns allocate frequency bins to bands with increasing bandwidth at higher frequencies
@@ -125,7 +125,7 @@ class BandSplit(nn.Module):
         self,
         dim: int,
         dim_inputs: Tuple[int] = DEFAULT_BANDWIDTH_LIST,
-        band_norm_type: NORM = NORM.RMS,
+        band_norm_type: NormType = NormType.RMS,
         shared: bool = False,
         **projector_kwargs,
     ):
@@ -206,7 +206,7 @@ class BandConcat(nn.Module):
         self,
         dim: int,
         dim_outputs: Tuple[int, ...] = DEFAULT_BANDWIDTH_LIST,
-        band_norm_type: NORM = NORM.RMS,
+        band_norm_type: NormType = NormType.RMS,
         shared: bool = False,
         **projector_kwargs
     ):
@@ -241,7 +241,7 @@ class BandConcat(nn.Module):
                         out_features=dim_out * 2,  # *2 for GLU
                         **projector_kwargs
                     ),
-                    Act(ACT.GLU, dim=-1)  # Gated Linear Unit for non-linearity
+                    Act(ActType.GLU, dim=-1)  # Gated Linear Unit for non-linearity
                 ),
                 shared=self.shared
             )

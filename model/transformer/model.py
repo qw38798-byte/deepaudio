@@ -2,15 +2,15 @@
 
 # from torch import nn, Tensor
 
-# from deepaudio.model import ModelRegistry, MODEL
-# from deepaudio.module import EXPERT, NORM
+# from deepaudio.model import ModelRegistry, ModelName
+# from deepaudio.module import ExpertType, NormType
 
 # from .encoder import Encoder
 # from .decoder import Decoder
 # from .config import TransformerConfig, EncoderConfig, DecoderConfig, LayerConfig
 
 
-# @ModelRegistry.register(MODEL.TRANSFORMER)
+# @ModelRegistry.register(ModelName.TRANSFORMER)
 # class Transformer(nn.Module):
 #     def __init__(
 #         self,
@@ -70,11 +70,11 @@
 #         encoder_is_causal: Optional[bool] = None,
 #         decoder_is_causal: Optional[bool] = None,
 #         # Projector
-#         expert_type: EXPERT = EXPERT.FFN,
+#         expert_type: ExpertType = ExpertType.FFN,
 #         num_experts: Optional[int] = None,
 #         top_k: int = 2,
 #         #
-#         norm_type: Optional[NORM] = NORM.RMS,
+#         norm_type: Optional[NormType] = NormType.RMS,
 #         #
 #         expansion_rate: Optional[int] = None,
 #         dynamic_hc: bool = False,

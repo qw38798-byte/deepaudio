@@ -4,14 +4,14 @@ import torch
 from torch import Tensor, nn as nn
 from einops import rearrange
 
-from .types import AUGMENT
+from .types import AugmentType
 from .registry import AugmentRegistry
 
 try:
     from torchcodec.encoders import AudioEncoder
     from torchcodec.decoders import AudioDecoder
 
-    @AugmentRegistry.register(AUGMENT.MP3)
+    @AugmentRegistry.register(AugmentType.MP3)
     class MP3(nn.Module):
         def __init__(
             self,
@@ -53,7 +53,7 @@ except ImportError:
         "To install torchcodec, run `pip install torchcodec`."
     )
 
-    @AugmentRegistry.register(AUGMENT.MP3)
+    @AugmentRegistry.register(AugmentType.MP3)
     class MP3(nn.Module):
         def __init__(
             self,

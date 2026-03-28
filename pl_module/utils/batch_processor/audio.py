@@ -2,7 +2,7 @@ import torch
 from torch import Tensor
 from typing import Optional, Tuple
 
-from .interfaces import BATCH, BatchProcessor, Remixer
+from .interfaces import BatchLayout, BatchProcessor, Remixer
 
 
 class AudioMixer:
@@ -35,8 +35,8 @@ class AudioBatchProcessor(BatchProcessor):
         self,
         remixer: Optional[Remixer] = None,
         batch_size: Optional[int] = None,
-        origin_batch_type: BATCH = BATCH.ANONYMOUS,
-        target_batch_type: BATCH = BATCH.ANONYMOUS,
+        origin_batch_type: BatchLayout = BatchLayout.ANONYMOUS,
+        target_batch_type: BatchLayout = BatchLayout.ANONYMOUS,
     ):
         if remixer is None:
             remixer = AudioMixer()
@@ -47,16 +47,16 @@ class AudioBatchProcessor(BatchProcessor):
 
     def parse(self, batch: Tuple[Tensor, ...]):
         match self.origin_batch_type:
-            case BATCH.ANONYMOUS:
+            case BatchLayout.ANONYMOUS:
                 waveform: Tensor = batch
                 return dict(waveform=waveform)
-            case BATCH.ATTRIBUTED:
+            case BatchLayout.ATTRIBUTED:
                 waveform, label = batch
                 return dict(waveform=waveform, label=label)
-            case BATCH.PAIR:
+            case BatchLayout.PAIR:
                 waveform, sources = batch
                 return dict(waveform=waveform, sources=sources)
-            case BATCH.CONDITION:
+            case BatchLayout.CONDITION:
                 waveform, target, label = batch
                 return dict(
                     waveform=waveform,
@@ -66,11 +66,11 @@ class AudioBatchProcessor(BatchProcessor):
 
     def prepare(self, batch_dict):
         match self.target_batch_type:
-            case BATCH.ANONYMOUS:
+            case BatchLayout.ANONYMOUS:
                 return self._to_anonymous(batch_dict)
-            case BATCH.ATTRIBUTED:
+            case BatchLayout.ATTRIBUTED:
                 return self._to_attributed(batch_dict)
-            case BATCH.CONDITION:
+            case BatchLayout.CONDITION:
                 return self._to_condition(batch_dict)
             case _:
                 raise ValueError(f"Unsupported target batch type: {self.target_batch_type}")
@@ -80,9 +80,9 @@ class AudioBatchProcessor(BatchProcessor):
 
     def _to_anonymous(self, batch_dict):
         match self.origin_batch_type:
-            case BATCH.ANONYMOUS:
+            case BatchLayout.ANONYMOUS:
                 return batch_dict
-            case BATCH.ATTRIBUTED:
+            case BatchLayout.ATTRIBUTED:
                 return self._attributed_to_anonymous(batch_dict)
             case _:
                 raise ValueError(f"Unsupported origin batch type: {self.origin_batch_type}")
@@ -95,9 +95,9 @@ class AudioBatchProcessor(BatchProcessor):
 
     def _to_condition(self, batch_dict):
         match self.origin_batch_type:
-            case BATCH.CONDITION:
+            case BatchLayout.CONDITION:
                 return batch_dict
-            case BATCH.ATTRIBUTED:
+            case BatchLayout.ATTRIBUTED:
                 return self._attributed_to_condition(batch_dict)
             case _:
                 raise ValueError(f"Unsupported origin batch type: {self.origin_batch_type}")

@@ -3,7 +3,7 @@ from typing import Any, Dict, Literal, Optional, Tuple
 import torch
 from torch import Tensor, nn
 
-from deepaudio.module.norm import NORM
+from deepaudio.module.norm import NormType
 from deepaudio.module.attention import KernelBackend
 from deepaudio.module.embedding import TemporalEmbedding
 from deepaudio.module.projector import Projector
@@ -22,7 +22,7 @@ class FlowMatchingTransformer(nn.Module):
         global_chunk_sizes: Tuple[int, ...] = (4,),
         global_steps: Optional[Tuple[int | None, ...]] = None,
         aggregation: Literal["first", "mean"] = "mean",
-        norm_type: NORM | str = NORM.RMS,
+        norm_type: NormType | str = NormType.RMS,
         causal: bool = False,
         num_heads: int = 8,
         num_kv_heads: int | None = None,

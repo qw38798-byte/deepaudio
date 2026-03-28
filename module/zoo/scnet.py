@@ -3,7 +3,7 @@ import torch
 
 from torch.nn.functional import pad
 from deepaudio.module.utils import norm, act, FiLM
-from deepaudio.utils.types import NORM, ACT
+from deepaudio.utils.types import NormType, ActType
 from torch import Tensor, nn as nn
 from dataclasses import dataclass
 from typing import List, Tuple
@@ -20,7 +20,7 @@ class ConvBlock(nn.Module):
     compress: int = 4
     kernel_size: int = 3
     num_layers: int = 1
-    norm_type: NORM = NORM.GROUP
+    norm_type: NormType = NormType.GROUP
     def __post_init__(self):
         super().__init__()
 
@@ -36,7 +36,7 @@ class ConvBlock(nn.Module):
                 self.kernel_size,
                 padding=self.padding
             ),
-            act(ACT.GLU, dim=1),
+            act(ActType.GLU, dim=1),
             # depth-wise conv
             nn.Conv1d(
                 self.hiddens,
@@ -46,7 +46,7 @@ class ConvBlock(nn.Module):
                 groups=self.hiddens
             ),
             norm(self.norm_type, self.hiddens),
-            act(ACT.SILU),
+            act(ActType.SILU),
             nn.Conv1d(self.hiddens, self.channels, 1),
         ) for _ in range(self.num_layers)])
 
@@ -209,7 +209,7 @@ class EncoderBlock(nn.Module):
 
         self.conv_list = nn.ModuleList([
             nn.Sequential(
-                act(ACT.GELU),
+                act(ActType.GELU),
                 ConvBlock(
                     channels=self.out_channels,
                     compress=self.compress,
@@ -293,7 +293,7 @@ class DecoderBlock(nn.Module):
                 kernel_size=self.kernel_size,
                 padding=self.kernel_size // 2
             ),
-            act(ACT.GLU, dim=1),
+            act(ActType.GLU, dim=1),
         )
 
         self.film_list = nn.ModuleList([

@@ -8,7 +8,7 @@ from lightning.pytorch.utilities import rank_zero_only
 from matplotlib import pyplot as plt
 
 from deepaudio.module.projector import Projector
-from deepaudio.framework.masked_autoencoder import MaskedAutoEncoder, TASK
+from deepaudio.framework.masked_autoencoder import MaskedAutoEncoder, TaskType
 
 from .base import ASTBase
 
@@ -35,10 +35,10 @@ class MAEAST(ASTBase):
 
         self.masked_autoencoder = MaskedAutoEncoder(
             task_heads={
-                TASK.REG: Projector.from_kwargs(
+                TaskType.REG: Projector.from_kwargs(
                     self.hidden_size, self.patch_dim, expert_type="linear",
                 ),
-                TASK.INFO_NCE: Projector.from_kwargs(
+                TaskType.INFO_NCE: Projector.from_kwargs(
                     self.hidden_size, self.patch_dim, expert_type="linear",
                 ),
             },

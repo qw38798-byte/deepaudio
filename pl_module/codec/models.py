@@ -1,7 +1,7 @@
 from torch import Tensor
 
 from deepaudio.model.protocol import Codec
-from deepaudio.pl_module.utils import BasePLM, BaseGAN, BATCH
+from deepaudio.pl_module.utils import BasePLM, BaseGAN, BatchLayout
 from deepaudio.pl_module.utils.batch_processor.audio import AudioBatchProcessor
 
 from .mixin import CodecMixin
@@ -12,8 +12,8 @@ class CodecPLM(CodecMixin, BasePLM):
 
     def default_batch_processor(self):
         return AudioBatchProcessor(
-            origin_batch_type=BATCH.ANONYMOUS,
-            target_batch_type=BATCH.ANONYMOUS,
+            origin_batch_type=BatchLayout.ANONYMOUS,
+            target_batch_type=BatchLayout.ANONYMOUS,
         )
 
     def training_step(self, batch):
@@ -50,8 +50,8 @@ class CodecGAN(CodecMixin, BaseGAN):
 
     def default_batch_processor(self):
         return AudioBatchProcessor(
-            origin_batch_type=BATCH.ANONYMOUS,
-            target_batch_type=BATCH.ANONYMOUS,
+            origin_batch_type=BatchLayout.ANONYMOUS,
+            target_batch_type=BatchLayout.ANONYMOUS,
         )
 
     def genarator_step(self, real: Tensor):

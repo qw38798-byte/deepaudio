@@ -2,13 +2,13 @@ from torch import nn, Tensor
 from einops import rearrange
 
 from deepaudio.environ import DEFAULT_PRETRAINED
-from deepaudio.model import ModelRegistry, MODEL
+from deepaudio.model import ModelRegistry, ModelName
 from deepaudio.model.protocol import CodecEncodeOutput
 
 from .module import Encoder, Quantizer, Decoder, Config
 
 
-@ModelRegistry.register(MODEL._DYNACODEC)
+@ModelRegistry.register(ModelName._DYNACODEC)
 class DynaCodec(nn.Module):
     _compiled = False
     def __init__(self, config: Config):

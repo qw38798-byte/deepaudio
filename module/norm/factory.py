@@ -1,27 +1,27 @@
 import inspect
 from torch import nn, Tensor, Size
 from typing import Callable, Set, Union
-from .types import NORM
+from .types import NormType
 
 
-def _norm_cls(norm_type: NORM):
+def _norm_cls(norm_type: NormType):
     """
     Returns a normalization layer based on the specified type.
     """
     match norm_type:
-        case NORM.BATCH_1D:
+        case NormType.BATCH_1D:
             return nn.BatchNorm1d
 
-        case NORM.GROUP | NORM.GROUP_32:
+        case NormType.GROUP | NormType.GROUP_32:
             return nn.GroupNorm
 
-        case NORM.LAYER:
+        case NormType.LAYER:
             return nn.LayerNorm
 
-        case NORM.RMS:
+        case NormType.RMS:
             return nn.RMSNorm
 
-        case NORM.INSTANCE_2D:
+        case NormType.INSTANCE_2D:
             return nn.InstanceNorm2d
 
         case None | "none" | "None":
@@ -69,13 +69,13 @@ class _PrebuiltSignatureCache:
         return {k: v for k, v in kwargs.items() if k in valid_params}
 
 
-NORM_SHAPE = Union[int, Size]
+NormType_SHAPE = Union[int, Size]
 
 class NormFactory:
     _signature = _PrebuiltSignatureCache()
 
     @staticmethod
-    def create(norm_type: NORM, nomalized_shape: NORM_SHAPE, **kwargs):
+    def create(norm_type: NormType, nomalized_shape: NormType_SHAPE, **kwargs):
         norm_cls = _norm_cls(norm_type)
         kwargs = NormFactory._signature.filter_kwargs(norm_cls, kwargs)
 
@@ -93,12 +93,12 @@ class NormFactory:
         return norm_cls(nomalized_shape, **kwargs)
 
 
-def create(norm_type: NORM, *args, **kwargs):
+def create(norm_type: NormType, *args, **kwargs):
     return NormFactory.create(norm_type, *args, **kwargs)
 
 
 class Norm(nn.Module):
-    def __init__(self, norm_type: NORM, *args, **kwargs):
+    def __init__(self, norm_type: NormType, *args, **kwargs):
         super().__init__()
         self.norm_fn = NormFactory.create(norm_type, *args, **kwargs)
 

@@ -5,7 +5,7 @@ import torch
 import torchaudio.functional as F
 from torch import Tensor, nn
 
-from .types import AUGMENT
+from .types import AugmentType
 from .registry import AugmentRegistry
 
 
@@ -13,7 +13,7 @@ def _uniform(min: float, max: float, device: torch.device):
     return (max - min) * torch.rand(1, device=device) + min
 
 
-@AugmentRegistry.register(AUGMENT.SWAP_CHANNELS)
+@AugmentRegistry.register(AugmentType.SWAP_CHANNELS)
 class SwapChannels(nn.Module):
     def __init__(self):
         super().__init__()
@@ -23,7 +23,7 @@ class SwapChannels(nn.Module):
         return audio.flip(-2)
 
 
-@AugmentRegistry.register(AUGMENT.REVERB)
+@AugmentRegistry.register(AugmentType.REVERB)
 class Reverb(nn.Module):
     def __init__(
         self,
@@ -63,7 +63,7 @@ class Reverb(nn.Module):
         return audio + echo
 
 
-@AugmentRegistry.register(AUGMENT.NOISE)
+@AugmentRegistry.register(AugmentType.NOISE)
 class Noise(nn.Module):
     """ Add Gaussian noise to waveform given SNR.
 
@@ -85,7 +85,7 @@ class Noise(nn.Module):
         return F.add_noise(audio, noise, snr)
 
 
-@AugmentRegistry.register(AUGMENT.GAIN)
+@AugmentRegistry.register(AugmentType.GAIN)
 class Gain(nn.Module):
     r"""Adjust volume of waveform.
 

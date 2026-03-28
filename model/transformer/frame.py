@@ -6,7 +6,7 @@ from torch import nn, Tensor
 from einops import rearrange, repeat
 from transformers.cache_utils import Cache
 
-from deepaudio.module.norm import NORM, Norm
+from deepaudio.module.norm import NormType, Norm
 from deepaudio.module.mixer import Mixer
 from deepaudio.module.attention import Attention, KernelBackend
 from deepaudio.module.projector import Projector
@@ -22,7 +22,7 @@ class LayerConfig:
     chunk_size: int = 4
     step: Optional[int] = None
     aggregation: Literal["first", "mean"] = "mean"
-    norm_type: NORM | str = NORM.RMS
+    norm_type: NormType | str = NormType.RMS
     attention_config: AttentionConfig = field(default_factory=AttentionConfig)
     hyper_connection_config: HyperConnectionConfig = field(default_factory=HyperConnectionConfig)
     deed_embed_config: DeepEmbedConfig = field(default_factory=DeepEmbedConfig)
@@ -267,7 +267,7 @@ class FrameLevelTransformer(nn.Module):
         chunk_sizes: Tuple[int] = (4,),
         steps: Tuple[int | None] = None,
         aggregation: Literal["first", "mean"] = "mean",
-        norm_type: NORM | str = NORM.RMS,
+        norm_type: NormType | str = NormType.RMS,
         causal: bool = False,
         num_heads: int = 8,
         num_kv_heads: int | None = None,

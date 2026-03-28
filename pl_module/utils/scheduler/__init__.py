@@ -1,1 +1,1 @@
-from .config import SCHEDULER, SchedulerConfig
+from .config import SchedulerType, SchedulerConfig

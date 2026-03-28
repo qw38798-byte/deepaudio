@@ -2,7 +2,7 @@ from enum import StrEnum, auto
 from typing import Dict, TypeAlias, Union
 
 
-class DATASET(StrEnum):
+class DatasetName(StrEnum):
     MUSDB_HQ: str = auto()
     RAWSTEMS: str = auto()
     A2B: str = auto()
@@ -16,7 +16,7 @@ class DATASET(StrEnum):
     DAC: str = auto()
 
 
-class SOURCE(StrEnum):
+class SourceName(StrEnum):
     # =========================== MUSDB ===========================
     VOCALS: str = auto()
     BASS: str = auto()
@@ -24,7 +24,7 @@ class SOURCE(StrEnum):
     OTHER: str = auto()
 
 
-class STEM(StrEnum):
+class StemName(StrEnum):
     # =========================== RawStems ========================
     LEAD_VOCAL: str = "LV"
     BACKING_VOCAL: str = "BV"
@@ -57,6 +57,6 @@ SegmentCount: TypeAlias = int
 TrackName: TypeAlias = str
 
 
-TrackProfile = Dict[Union[SOURCE, STEM], SegmentCount]
+TrackProfile = Dict[Union[SourceName, StemName], SegmentCount]
 DatasetProfile = Dict[TrackName, TrackProfile]
-AllProfiles = Dict[DATASET, DatasetProfile]
+AllProfiles = Dict[DatasetName, DatasetProfile]

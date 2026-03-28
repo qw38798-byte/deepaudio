@@ -6,9 +6,9 @@ from pathlib import Path
 
 from torch import nn, Tensor
 
-from .core import AUGMENT, AugmentRegistry
+from .core import AugmentType, AugmentRegistry
 from .config import AugmentSpec, normalize_augment_specs
-from .types import PRESET
+from .types import PresetType
 from ..utils import save
 
 
@@ -23,9 +23,9 @@ class AudioAugment(nn.ModuleDict):
 
     def __init__(
         self,
-        modules: Optional[Dict[AUGMENT | str, nn.Module]] = None,
+        modules: Optional[Dict[AugmentType | str, nn.Module]] = None,
         *,
-        probs: Optional[Dict[AUGMENT | str, float]] = None,
+        probs: Optional[Dict[AugmentType | str, float]] = None,
         mode: Literal["exclusive", "independent"] = "exclusive",
     ):
         if modules in (None, {}):
@@ -103,7 +103,7 @@ class AudioAugment(nn.ModuleDict):
     def from_preset(
         cls,
         sample_rate: int = 44100,
-        name: PRESET = PRESET.CODEC,
+        name: PresetType = PresetType.CodecType,
         mode: Literal["exclusive", "independent"] = "exclusive",
     ):
         specs = preset_specs(sample_rate=sample_rate, name=name)
@@ -131,7 +131,7 @@ class AudioAugment(nn.ModuleDict):
             )
 
 
-def _instantiate_augment(augment: AUGMENT, *, sample_rate: int, **kwargs) -> nn.Module:
+def _instantiate_augment(augment: AugmentType, *, sample_rate: int, **kwargs) -> nn.Module:
     kwargs = dict(kwargs)
     augment_cls = AugmentRegistry.get(augment)
     signature = inspect.signature(augment_cls.__init__)
@@ -140,44 +140,44 @@ def _instantiate_augment(augment: AUGMENT, *, sample_rate: int, **kwargs) -> nn.
     return augment_cls(**kwargs)
 
 
-def preset_specs(sample_rate: int = 44100, name: PRESET = PRESET.CODEC) -> list[AugmentSpec]:
+def preset_specs(sample_rate: int = 44100, name: PresetType = PresetType.CodecType) -> list[AugmentSpec]:
     try:
-        name = PRESET(name)
+        name = PresetType(name)
     except ValueError:
         warnings.warn(f"task={name}: fallback to broad augment preset.")
         name = None
 
-    if name == PRESET.CODEC:
+    if name == PresetType.CodecType:
         return [
-            AugmentSpec(type=AUGMENT.GAIN, kwargs={"gain": (0.5, 2.0), "gain_type": "amplitude"}),
-            AugmentSpec(type=AUGMENT.TIME_MASKING, kwargs={"time_mask_param": sample_rate}),
-            AugmentSpec(type=AUGMENT.PITCH_SHIFT, kwargs={"n_steps": 2}),
-            AugmentSpec(type=AUGMENT.REVERB, kwargs={"delay": (0.01, 0.05), "decay": (0.1, 0.5)}),
-            AugmentSpec(type=AUGMENT.MP3),
-            AugmentSpec(type=AUGMENT.SWAP_CHANNELS),
+            AugmentSpec(type=AugmentType.GAIN, kwargs={"gain": (0.5, 2.0), "gain_type": "amplitude"}),
+            AugmentSpec(type=AugmentType.TIME_MASKING, kwargs={"time_mask_param": sample_rate}),
+            AugmentSpec(type=AugmentType.PITCH_SHIFT, kwargs={"n_steps": 2}),
+            AugmentSpec(type=AugmentType.REVERB, kwargs={"delay": (0.01, 0.05), "decay": (0.1, 0.5)}),
+            AugmentSpec(type=AugmentType.MP3),
+            AugmentSpec(type=AugmentType.SWAP_CHANNELS),
         ]
 
-    if name == PRESET.MSS:
-        return [AugmentSpec(type=AUGMENT.NOISE, kwargs={"snr": (5.0, 15.0)})]
+    if name == PresetType.MSS:
+        return [AugmentSpec(type=AugmentType.NOISE, kwargs={"snr": (5.0, 15.0)})]
 
-    if name == PRESET.MSR:
+    if name == PresetType.MSR:
         return [
-            AugmentSpec(type=AUGMENT.NOISE, kwargs={"snr": (5.0, 15.0)}),
-            AugmentSpec(type=AUGMENT.TIME_MASKING, kwargs={"time_mask_param": sample_rate}),
-            AugmentSpec(type=AUGMENT.REVERB, kwargs={"delay": (0.01, 0.05), "decay": (0.1, 0.5)}),
-            AugmentSpec(type=AUGMENT.MP3),
+            AugmentSpec(type=AugmentType.NOISE, kwargs={"snr": (5.0, 15.0)}),
+            AugmentSpec(type=AugmentType.TIME_MASKING, kwargs={"time_mask_param": sample_rate}),
+            AugmentSpec(type=AugmentType.REVERB, kwargs={"delay": (0.01, 0.05), "decay": (0.1, 0.5)}),
+            AugmentSpec(type=AugmentType.MP3),
         ]
 
     if name is not None:
         warnings.warn(f"task={name}: fallback to broad augment preset.")
     return [
-        AugmentSpec(type=AUGMENT.NOISE, kwargs={"snr": (5.0, 15.0)}),
-        AugmentSpec(type=AUGMENT.GAIN, kwargs={"gain": (2.0, 4.0), "gain_type": "db"}),
-        AugmentSpec(type=AUGMENT.SWAP_CHANNELS),
-        AugmentSpec(type=AUGMENT.REVERB, kwargs={"delay": (0.1, 0.5), "decay": (0.1, 0.5)}),
-        AugmentSpec(type=AUGMENT.PITCH_SHIFT, kwargs={"n_steps": 2}),
-        AugmentSpec(type=AUGMENT.TIME_MASKING, kwargs={"time_mask_param": sample_rate}),
-        AugmentSpec(type=AUGMENT.MP3),
+        AugmentSpec(type=AugmentType.NOISE, kwargs={"snr": (5.0, 15.0)}),
+        AugmentSpec(type=AugmentType.GAIN, kwargs={"gain": (2.0, 4.0), "gain_type": "db"}),
+        AugmentSpec(type=AugmentType.SWAP_CHANNELS),
+        AugmentSpec(type=AugmentType.REVERB, kwargs={"delay": (0.1, 0.5), "decay": (0.1, 0.5)}),
+        AugmentSpec(type=AugmentType.PITCH_SHIFT, kwargs={"n_steps": 2}),
+        AugmentSpec(type=AugmentType.TIME_MASKING, kwargs={"time_mask_param": sample_rate}),
+        AugmentSpec(type=AugmentType.MP3),
     ]
 
 

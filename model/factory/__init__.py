@@ -1,1 +1,1 @@
-from .model import load_model, load_weights
+from .model import load_model, load_weights, load_onnx_model

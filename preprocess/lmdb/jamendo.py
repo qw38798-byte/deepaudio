@@ -8,14 +8,14 @@ from tqdm import tqdm
 from deepaudio.datasets.jamendo import JAMENDO
 from deepaudio.environ import JAMENDO_DATASET_DIR
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 
 Profile = Dict[str, int]
 
 
-@ProcessorRegistry.register(DATASET.JAMENDO)
+@ProcessorRegistry.register(DatasetName.JAMENDO)
 class JAMENDOProcessor(DatasetProcessor):
     @torch.inference_mode()
     def process(

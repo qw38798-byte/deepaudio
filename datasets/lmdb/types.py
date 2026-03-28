@@ -2,7 +2,7 @@ from enum import StrEnum, auto
 from typing import List, Dict
 
 
-class DATASET(StrEnum):
+class DatasetName(StrEnum):
     MUSDB_HQ: str = auto()
     RAWSTEMS: str = auto()
     BTPAB: str = auto()
@@ -15,7 +15,7 @@ class DATASET(StrEnum):
     AUDIOSET: str = auto()
 
 
-class LABEL(StrEnum):
+class LabelName(StrEnum):
     # =========================== MUSDB ===========================
     VOCALS: str = auto()
     BASS: str = auto()
@@ -60,7 +60,7 @@ class LABEL(StrEnum):
 
 
 # Paper: https://arxiv.org/html/2505.21827v1
-class STEM(StrEnum):
+class StemName(StrEnum):
     VOCALS: str = 'Voc' # lead vocal (LV), backing vocal (BV), and group vocals (GV)
     RHYTHM: str = 'Rhy' # drum kits (DK) and percussions (PERC)
     GUITAR: str = 'Gtr' # acoustic (AG) and electric guitar (EG)
@@ -74,54 +74,54 @@ class STEM(StrEnum):
     # MiscRoom is presented in the paper but not in the actual files.
 
     @classmethod
-    def get(cls, label: str | LABEL):
-        if label in STEM:
+    def get(cls, label: str | LabelName):
+        if label in StemName:
             return label
 
         if isinstance(label, str):
-            label = LABEL.get(label)
+            label = LabelName.get(label)
 
         match label:
-            case LABEL.BASS:
-                return STEM.BASS
+            case LabelName.BASS:
+                return StemName.BASS
 
-            case LABEL.VOCALS | LABEL.LEAD_VOCAL | LABEL.BACKING_VOCAL | LABEL.GROUP_VOCALS:
-                return STEM.VOCALS
+            case LabelName.VOCALS | LabelName.LEAD_VOCAL | LabelName.BACKING_VOCAL | LabelName.GROUP_VOCALS:
+                return StemName.VOCALS
 
-            case LABEL.DRUMS | LABEL.DRUM_KITS | LABEL.PERCUSSIONS:
-                return STEM.RHYTHM
+            case LabelName.DRUMS | LabelName.DRUM_KITS | LabelName.PERCUSSIONS:
+                return StemName.RHYTHM
 
-            case LABEL.ACOUSTIC_GUITAR | LABEL.ELECTRIC_GUITAR:
-                return STEM.GUITAR
+            case LabelName.ACOUSTIC_GUITAR | LabelName.ELECTRIC_GUITAR:
+                return StemName.GUITAR
 
-            case LABEL.ACOUSTIC_PIANO | LABEL.ELECTRIC_PIANO | LABEL.MELLOTRONS | LABEL.ORGAN:
-                return STEM.KEYBOARDS
+            case LabelName.ACOUSTIC_PIANO | LabelName.ELECTRIC_PIANO | LabelName.MELLOTRONS | LabelName.ORGAN:
+                return StemName.KEYBOARDS
 
-            case LABEL.STRINGS | LABEL.BRASS | LABEL.WOODWINDS:
-                return STEM.ORCHESTRA
+            case LabelName.STRINGS | LabelName.BRASS | LabelName.WOODWINDS:
+                return StemName.ORCHESTRA
 
-            case LABEL.SYNTHESIZERS:
-                return STEM.SYNTHESIZERS
+            case LabelName.SYNTHESIZERS:
+                return StemName.SYNTHESIZERS
 
-            case LABEL.MISC | LABEL.MISC_ROOM:
-                return STEM.MISC
+            case LabelName.MISC | LabelName.MISC_ROOM:
+                return StemName.MISC
 
             case _:
                 return None
 
 
-STEM_TO_LABELS: Dict[STEM, List[LABEL]] = {
-    STEM.VOCALS: [LABEL.LEAD_VOCAL, LABEL.BACKING_VOCAL, LABEL.GROUP_VOCALS],
-    STEM.RHYTHM: [LABEL.DRUM_KITS, LABEL.PERCUSSIONS],
-    STEM.GUITAR: [LABEL.ACOUSTIC_GUITAR, LABEL.ELECTRIC_GUITAR],
-    STEM.KEYBOARDS: [LABEL.ACOUSTIC_PIANO, LABEL.ELECTRIC_PIANO, LABEL.MELLOTRONS, LABEL.ORGAN],
-    STEM.ORCHESTRA: [LABEL.STRINGS, LABEL.BRASS, LABEL.WOODWINDS],
-    STEM.SYNTHESIZERS: [LABEL.SYNTHESIZERS],
-    STEM.BASS: [LABEL.BASS],
-    STEM.MISC: [LABEL.MISC, LABEL.MISC_ROOM],
+STEM_TO_LABELS: Dict[StemName, List[LabelName]] = {
+    StemName.VOCALS: [LabelName.LEAD_VOCAL, LabelName.BACKING_VOCAL, LabelName.GROUP_VOCALS],
+    StemName.RHYTHM: [LabelName.DRUM_KITS, LabelName.PERCUSSIONS],
+    StemName.GUITAR: [LabelName.ACOUSTIC_GUITAR, LabelName.ELECTRIC_GUITAR],
+    StemName.KEYBOARDS: [LabelName.ACOUSTIC_PIANO, LabelName.ELECTRIC_PIANO, LabelName.MELLOTRONS, LabelName.ORGAN],
+    StemName.ORCHESTRA: [LabelName.STRINGS, LabelName.BRASS, LabelName.WOODWINDS],
+    StemName.SYNTHESIZERS: [LabelName.SYNTHESIZERS],
+    StemName.BASS: [LabelName.BASS],
+    StemName.MISC: [LabelName.MISC, LabelName.MISC_ROOM],
 }
 
 
 def stem_to_labels(stem: str):
-    return STEM_TO_LABELS[STEM.get(stem)]
+    return STEM_TO_LABELS[StemName.get(stem)]
 # EOF

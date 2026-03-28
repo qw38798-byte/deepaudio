@@ -4,19 +4,19 @@ from torch import Tensor
 from torchaudio.transforms import Spectrogram, MelSpectrogram
 
 from .registry import CriterionRegistry, LossRegistry
-from .types import CRITERION, LOSS
+from .types import CriterionType, LossType
 
 from .multiple import MultipleLoss
 
 LOSS_FN = Callable[[Tensor, Tensor], Tensor]
 
 
-@LossRegistry.register(LOSS.STFT)
+@LossRegistry.register(LossType.STFT)
 class STFTLoss(MultipleLoss):
     def __init__(
         self,
         n_fft: int = 2048,
-        criterion_list: List[CRITERION] = [CRITERION.LOG_MAG],
+        criterion_list: List[CriterionType] = [CriterionType.LOG_MAG],
         **multiple_loss_kwargs,
     ):
         """ STFT spectral loss.
@@ -36,14 +36,14 @@ class STFTLoss(MultipleLoss):
         return super().forward(input, target)
 
 
-@LossRegistry.register(LOSS.MEL)
+@LossRegistry.register(LossType.MEL)
 class MelLoss(MultipleLoss):
     def __init__(
         self,
         sample_rate: int = 44100,
         n_fft: int = 2048,
         n_mels: int = 128,
-        criterion_list: List[CRITERION] = [CRITERION.LOG_MAG],
+        criterion_list: List[CriterionType] = [CriterionType.LOG_MAG],
         **multiple_loss_kwargs
     ):
         """ Mel-spectrogram loss.
@@ -68,14 +68,14 @@ class MelLoss(MultipleLoss):
         return super().forward(input, target)
 
 
-@LossRegistry.register(LOSS.MULTI_MEL)
+@LossRegistry.register(LossType.MULTI_MEL)
 class MultiMelLoss(MultipleLoss):
     def __init__(
         self,
         sample_rate: int = 44100,
         n_fft_list: Tuple[int, ...] = (2048, 1024, 512, 256, 128, 64, 32),
         n_mels_list: Tuple[int, ...] = (320, 160, 80, 40, 20, 10, 5),
-        criterion_list: CRITERION = [CRITERION.LOG_MAG],
+        criterion_list: CriterionType = [CriterionType.LOG_MAG],
         *,
         mel_kwargs: Optional[dict] = {},
         **multiple_loss_kwargs
@@ -109,7 +109,7 @@ class MultiSTFTLoss(MultipleLoss):
     def __init__(
         self,
         n_fft_list: Tuple[int, ...] = (2048, 1024, 512, 256),
-        criterion_list: CRITERION = [CRITERION.LOG_MAG],
+        criterion_list: CriterionType = [CriterionType.LOG_MAG],
         *,
         stft_kwargs: Optional[dict] = {},
         **multiple_loss_kwargs

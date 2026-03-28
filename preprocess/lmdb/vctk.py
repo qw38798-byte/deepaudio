@@ -8,14 +8,14 @@ from tqdm import tqdm
 from deepaudio.datasets.vctk import VCTK
 from deepaudio.environ import VCTK_DATASET_DIR
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 
 Profile = Dict[str, int]
 
 
-@ProcessorRegistry.register(DATASET.VCTK)
+@ProcessorRegistry.register(DatasetName.VCTK)
 class VCTKProcessor(DatasetProcessor):
     @torch.inference_mode()
     def process(

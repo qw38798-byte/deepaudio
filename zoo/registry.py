@@ -7,7 +7,7 @@ class PretrainedModelRegistry(RegistryABC):
     ...
 
 
-class ZOO(StrEnum):
+class ZooName(StrEnum):
     SSAST: str = auto()
     DAC: str = auto()
 # EOF

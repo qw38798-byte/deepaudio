@@ -3,16 +3,16 @@ from functools import cached_property
 
 from torch import nn, Tensor
 
-from deepaudio.module import EXPERT, NORM
+from deepaudio.module import ExpertType, NormType
 
 from .config import EditFormerConfig, EncoderConfig, DecoderConfig, LayerConfig
 
 from .module import Encoder, Decoder
 
-from .. import MODEL, ModelRegistry
+from .. import ModelName, ModelRegistry
 
 
-@ModelRegistry.register(MODEL.EDITFORMER)
+@ModelRegistry.register(ModelName.EDITFORMER)
 class EditFormer(nn.Module):
     def __init__(
         self,
@@ -41,11 +41,11 @@ class EditFormer(nn.Module):
         num_heads: int = 8,
         num_kv_heads: Optional[int] = None,
         # Projector
-        expert_type: EXPERT = EXPERT.FFN,
+        expert_type: ExpertType = ExpertType.FFN,
         num_experts: Optional[int] = None,
         top_k: int = 2,
         # Norm
-        norm_type: Optional[NORM] = NORM.RMS,
+        norm_type: Optional[NormType] = NormType.RMS,
         # Hyper-connection
         expansion_rate: Optional[int] = None,
         dynamic_hc: bool = False,

@@ -7,11 +7,11 @@ from torch.utils.data import Dataset
 from deepaudio.environ import COMMON_VOICE_DATASET_DIR
 
 from ..utils import SegmentMixin
-from ..types import SUBSET, DATASET
+from ..types import SubsetName, DatasetName
 from ..registry import DatasetRegistry
 
 
-@DatasetRegistry.register(DATASET.COMMON_VOICE)
+@DatasetRegistry.register(DatasetName.COMMON_VOICE)
 class CommonVoice(SegmentMixin, Dataset):
     """
     _summary_
@@ -28,7 +28,7 @@ class CommonVoice(SegmentMixin, Dataset):
         self,
         dataset_dir: Path = COMMON_VOICE_DATASET_DIR,
         language: Literal["en"] = "en",
-        subset: Literal["train", "test", "validated"] | SUBSET = "train",
+        subset: Literal["train", "test", "validated"] | SubsetName = "train",
         num_channels: int = 1,
         duration: Optional[float] = None,
         sample_rate: int = 32000,
@@ -37,13 +37,13 @@ class CommonVoice(SegmentMixin, Dataset):
 
         self.dataset_dir = Path(dataset_dir) / "cv-corpus-24.0-2025-12-05" / language
 
-        if subset in SUBSET:
+        if subset in SubsetName:
             match subset:
-                case SUBSET.TRAIN:
+                case SubsetName.TRAIN:
                     subset = "train"
-                case SUBSET.TEST:
+                case SubsetName.TEST:
                     subset = "test"
-                case SUBSET.VALID:
+                case SubsetName.VALID:
                     subset = "validated"
 
         tsc_path = self.dataset_dir / f"{subset}.tsv"

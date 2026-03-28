@@ -7,10 +7,10 @@ from deepaudio.protocol.model.codec import Codec
 
 from .module import Encoder, Quantizer, Decoder, Config
 from ..utils import ModelRegistry
-from ..types import MODEL
+from ..types import ModelName
 
 
-@ModelRegistry.register(MODEL.DYNACODEC)
+@ModelRegistry.register(ModelName.DYNACODEC)
 class DynaCodec(nn.Module, Codec):
     def __init__(self, config: Optional[Config] = None):
         super().__init__()

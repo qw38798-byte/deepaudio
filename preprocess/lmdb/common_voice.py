@@ -8,14 +8,14 @@ from tqdm import tqdm
 from deepaudio.datasets.common_voice import CommonVoice
 from deepaudio.environ import COMMON_VOICE_DATASET_DIR
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 
 Profile = Dict[str, int]
 
 
-@ProcessorRegistry.register(DATASET.COMMON_VOICE)
+@ProcessorRegistry.register(DatasetName.COMMON_VOICE)
 class CommonVoiceProcessor(DatasetProcessor):
     @torch.inference_mode()
     def process(

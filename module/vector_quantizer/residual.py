@@ -29,7 +29,7 @@ class RVQConfig:
         dropout: Optional[float] = None,
         project_config: Optional[dict] = None
     ) -> 'RVQConfig':
-        """Create RVQConfig with uniform VQ configurations"""
+        """Create RVQConfig with uniform VqType configurations"""
         if codebook_dim is None:
             codebook_dim = dim
 
@@ -79,7 +79,7 @@ class ResidualVectorQuantizer(nn.Module):
         self.num_codebooks = config.num_codebooks
         self.dropout = config.dropout
 
-        # Create quantizer list directly from VQ configs
+        # Create quantizer list directly from VqType configs
         self.quantizer_list: List[VectorQuantizer] = nn.ModuleList([
             VectorQuantizer(vq_config) for vq_config in config.vq_configs
         ])

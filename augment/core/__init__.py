@@ -1,4 +1,4 @@
-from .types import AUGMENT
+from .types import AugmentType
 from .registry import AugmentRegistry
 from .time import (
     Gain,
@@ -14,7 +14,7 @@ from .mp3 import MP3
 
 
 __all__ = [
-    "AUGMENT", "AugmentRegistry",
+    "AugmentType", "AugmentRegistry",
     "Gain", "SwapChannels", "Noise", "Reverb",
     "PitchShift", "TimeMasking",
     "MP3",

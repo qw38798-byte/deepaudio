@@ -1,7 +1,7 @@
 from torch import nn, Tensor
 from dataclasses import dataclass
 from .utils import conv_nd, ConvConfig
-from ..act import ACT, Act
+from ..act import ActType, Act
 from ..wrapper import adaptive_avg_pool_nd, avg_pool_nd
 
 
@@ -17,14 +17,14 @@ class SEConfig:
             If None, uses ECA (Efficient Channel Attention) mechanism
         pool_size (int, optional): Pooling kernel size. If None, uses adaptive average pooling
         padding (int, optional): Pooling padding
-        act_type (ACT, optional): Activation function type
+        act_type (ActType, optional): Activation function type
     """
     dims: int
     channels: int
     hidden_size: int
     pool_size: int = None
     padding: int = 0
-    act_type: ACT = ACT.RELU
+    act_type: ActType = ActType.RELU
 
 
 class SEBlock(nn.Module):
@@ -66,7 +66,7 @@ class SEBlock(nn.Module):
                 kernel_size=1,      # 1x1 convolution
                 bias=False         # No bias
             )),
-            Act(ACT.SIGMOID),      # Sigmoid activation for 0-1 attention weights
+            Act(ActType.SIGMOID),      # Sigmoid activation for 0-1 attention weights
         )
 
         self.config = config

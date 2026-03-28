@@ -14,16 +14,17 @@ env/
 notebook/
 tutorial
 
+
+
 # Editor
 .vscode/
+.gitignore
 
 # Ignore names that start with a single underscore (not double underscore),
 # e.g. `_pretrained`, `_tmp_file`
 **/_[^_]*/
 **/_[^_]*
 
-# Local experiment scripts
-main/scripts/*
-
-# Large checkpoint artifacts
-*.ckpt
+# Large local assets
+datasets/a2b/assets/binaural.wav
+zoo/demucs/checkpoint/htdemucs_6s.onnx

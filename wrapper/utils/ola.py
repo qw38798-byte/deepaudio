@@ -6,6 +6,68 @@ from tqdm import tqdm
 from einops import rearrange
 
 
+WindowOutput = Tensor | dict[str, Tensor]
+
+
+def _stack_window_outputs(outputs: list[WindowOutput]) -> WindowOutput:
+    first_output = outputs[0]
+    if isinstance(first_output, Tensor):
+        return torch.stack(outputs)
+
+    return {
+        key: torch.stack([output[key] for output in outputs])
+        for key in first_output
+    }
+
+
+def _overlap_add_tensor_output(
+    est_windows: Tensor,
+    *,
+    waveform: Tensor,
+    step: int,
+    device: torch.device,
+) -> Tensor:
+    output_shape = (est_windows.size(1), waveform.size(-1))
+    est = torch.zeros(*output_shape, device=device)
+    window_count = torch.zeros(waveform.size(-1), device=device)
+    actual_window_size = est_windows.size(-1)
+
+    for i in range(est_windows.size(0)):
+        start = i * step
+        end = start + actual_window_size
+        est[:, start:end] += est_windows[i]
+        window_count[start:end] += 1
+
+    window_count = window_count.clamp(min=1)
+    return est / window_count
+
+
+def _overlap_add_output(
+    est_windows: WindowOutput,
+    *,
+    waveform: Tensor,
+    step: int,
+    device: torch.device,
+) -> WindowOutput:
+    if isinstance(est_windows, Tensor):
+        return _overlap_add_tensor_output(
+            est_windows,
+            waveform=waveform,
+            step=step,
+            device=device,
+        )
+
+    return {
+        key: _overlap_add_tensor_output(
+            value,
+            waveform=waveform,
+            step=step,
+            device=device,
+        )
+        for key, value in est_windows.items()
+    }
+
+
 @torch.inference_mode()
 def overlap_add(
     waveform: Tensor,
@@ -14,16 +76,16 @@ def overlap_add(
     use_vmap: bool = False,
     verbose: bool = True,
     *,
-    func: Callable[[Tensor], Tensor] = None,
+    func: Callable[[Tensor], WindowOutput] = None,
     **vmap_kwds,
-) -> Tensor:
+) -> WindowOutput:
     """
     Apply overlap-add processing to a waveform using a provided function.
 
     This function splits the input waveform into overlapping windows, applies
     a processing function to each window, then reconstructs the output using
     the overlap-add method.
-
+    
     Args:
         waveform: Input tensor of shape (channels, samples)
         window_size: Size of processing windows. If -1, process entire waveform
@@ -34,7 +96,7 @@ def overlap_add(
         **vmap_kwds: Additional arguments passed to torch.vmap
 
     Returns:
-        Processed waveform with same shape as input
+        Processed waveform with same shape as input, or a dict of waveforms
     """
     device = waveform.device
 
@@ -64,7 +126,7 @@ def overlap_add(
         )(windows)  # Shape: (num_windows, channels, processed_window_size)
     else:
         # Process windows sequentially with optional progress bar
-        est_windows = []
+        est_windows: list[WindowOutput] = []
         pbar = range(windows.size(0))
         if verbose:
             pbar = tqdm(pbar)
@@ -72,22 +134,12 @@ def overlap_add(
         for i in pbar:
             est_windows.append(func(windows[i]))
 
-        est_windows = torch.stack(est_windows)
+        est_windows = _stack_window_outputs(est_windows)
 
-    # Initialize output tensor and window count for normalization
-    output_shape = (est_windows.size(1), waveform.size(-1))
-    est = torch.zeros(*output_shape, device=device)
-    window_count = torch.zeros(waveform.size(-1), device=device)
-    actual_window_size = est_windows.size(-1)
-
-    # Reconstruct signal using overlap-add method
-    for i in range(est_windows.size(0)):
-        start = i * step
-        end = start + actual_window_size
-        est[:, start: end] += est_windows[i]  # Add processed window
-        window_count[start: end] += 1  # Track overlapping window count
-
-    # Normalize by number of overlapping windows at each position
-    window_count = window_count.clamp(min=1)  # Prevent division by zero
-    return (est / window_count)
+    return _overlap_add_output(
+        est_windows,
+        waveform=waveform,
+        step=step,
+        device=device,
+    )
 # EOF

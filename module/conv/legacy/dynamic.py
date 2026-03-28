@@ -12,7 +12,7 @@ from deepaudio.utils.helper import broadcast_with
 from ..utils import ConvConfig, ConvTransposeConfig, conv_nd
 from ..eca import eca_kernel_size
 from ...wrapper import adaptive_avg_pool_nd, adaptive_max_pool_nd
-from ...act import ACT, Act
+from ...act import ActType, Act
 
 
 @dataclass
@@ -159,12 +159,12 @@ class RouterConfig(DynamicConfig):
         reduction (int): Channel reduction factor for the router network
         pool_size (int | None): Size for optional input pooling/slicing
         pool_mode (str): Pooling mode, either "avg" or "max", default: "avg"
-        act_type (ACT): Activation function for the router network
+        act_type (ActType): Activation function for the router network
     """
     reduction: Optional[int] = None
     pool_size: Optional[int] = None
     pool_mode: Literal["avg", "max"] = "avg"
-    act_type: ACT = ACT.RELU
+    act_type: ActType = ActType.RELU
 
     def __post_init__(self):
         self.act_type = str(self.act_type)

@@ -4,7 +4,15 @@ dataset:
     sample_rate: 44100
     num_channels: 2
     duration: 10.
+    # task: editing
+    # use_task_worker: true
+    # task_worker_auto_select_gpu: true
+    # remote_host: "10.0.0.8"
+    # remote_port: 50051
+    # remote_use_compression: true
 
 # all `dataloader_config`-like key are private,
 dataloader_config:
     batch_size: 1
+    # IMPORTANT: keep 0 when use_task_worker=true to avoid duplicated worker processes
+    num_workers: 0

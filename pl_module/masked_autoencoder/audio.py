@@ -2,7 +2,7 @@ import torch
 from torch import nn
 from lightning.pytorch.utilities import rank_zero_only
 
-from deepaudio.pl_module.utils import AudioBatchProcessor, BATCH, factory
+from deepaudio.pl_module.utils import AudioBatchProcessor, BatchLayout, factory
 from deepaudio.pl_module.utils.mixin import TokenizerMixin, PlotMixin, EvaluatorMixin
 
 from .abc import MAE
@@ -40,8 +40,8 @@ class MaskedAutoEncoderPLM(
 
     def default_batch_processor(self):
         return AudioBatchProcessor(
-            origin_batch_type=BATCH.ANONYMOUS,
-            target_batch_type=BATCH.ANONYMOUS,
+            origin_batch_type=BatchLayout.ANONYMOUS,
+            target_batch_type=BatchLayout.ANONYMOUS,
         )
 
     def parse_batch(self, batch):
@@ -82,7 +82,7 @@ class MaskedAutoEncoderPLM(
 
     def default_optimizer(self, name):
         if name is None:
-            name = factory.OPTIMIZER.ADAMW
+            name = factory.OptimizerType.ADAMW
 
         config = factory.OptimizerConfig(
             name=name,

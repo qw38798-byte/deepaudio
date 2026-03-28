@@ -1,7 +1,10 @@
+# Modified from: torchaudio/datasets/musdb_hq.py
+
 import os
 import random
+import warnings
 from pathlib import Path
-from typing import List, Optional, Tuple, Union, Literal
+from typing import Dict, List, Optional, Tuple, Union, Literal
 
 import torch
 from torch.utils.data import Dataset
@@ -10,9 +13,15 @@ from torchaudio.datasets.utils import _extract_zip
 
 from deepaudio.environ import MUSDBHQ_DATASET_DIR
 from deepaudio.utils.detector import SilentDetector
+from deepaudio.protocol.dataset import (
+    AudioDataset,
+    MetadataKey,
+    Bundle,
+    SampleSchema,
+)
 
 from ..utils import SegmentMixin, RandomSampleMixin
-from ..types import SUBSET, DATASET
+from ..types import SubsetName, DatasetName
 from ..registry import DatasetRegistry
 
 
@@ -38,8 +47,8 @@ _VALIDATION_SET = [
 ]
 
 
-@DatasetRegistry.register(DATASET.MUSDB_HQ)
-class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
+@DatasetRegistry.register(DatasetName.MUSDB_HQ)
+class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset, AudioDataset):
     """*MUSDB_HQ* :cite:`MUSDB18HQ` dataset.
 
     Args:
@@ -55,6 +64,8 @@ class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
         download (bool, optional): Whether to download the dataset if it is not found at root path.
             (default: ``False``)
     """
+    schema = SampleSchema.STACKED
+    AVAILABLE_SOURCES = {"bass", "drums", "other", "vocals"}
 
     def __init__(
         self,
@@ -72,7 +83,7 @@ class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
     ) -> None:
         super().__init__()
 
-        self.sources = ["bass", "drums", "other", "vocals"] if not sources else sources
+        self.sources = self.AVAILABLE_SOURCES if not sources else sources
         self.source_to_index = {
             source: i for i, source in enumerate(self.sources)
         }
@@ -101,6 +112,7 @@ class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
         self.num_channels = num_channels
         self.duration = duration
         self.sample_rate = sample_rate
+        self.schema = SampleSchema.STACKED
 
         if use_silent_dector:
             self.silent_dector = SilentDetector()
@@ -108,6 +120,7 @@ class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
             self.silent_dector is None
 
         self.max_retries = max_retries
+        self._sample_bundle_step = 0
 
     def _get_track(self, name, source):
         return Path(self._path) / name / f"{source}{_EXT}"
@@ -145,7 +158,7 @@ class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
             names.append(name)
         return sorted(names)
 
-    def __getitem__(self, n: int) -> Tuple[torch.Tensor, int, int, str]:
+    def __getitem__(self, n: int) -> Bundle:
         """Load the n-th sample from the dataset.
 
         Args:
@@ -156,11 +169,15 @@ class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
             name (str):
 
         """
-        return self._load_sample(n)
-
-    def _item_to_waveform(self, item):
-        waveform, *_ = item
-        return waveform[random.randint(0, waveform.shape[0] - 1)]
+        waveform, name = self._load_sample(n)
+        metadata = {}
+        metadata[MetadataKey.PATH] = name
+        metadata[MetadataKey.SAMPLE_RATE] = self.sample_rate
+        return Bundle(
+            waveform=waveform,
+            metadata=metadata,
+            schema=self.schema,
+        )
 
     def __len__(self) -> int:
         return len(self.names)
@@ -174,3 +191,4 @@ class MUSDB_HQ(SegmentMixin, RandomSampleMixin, Dataset):
 
     def random_choice(self, source: str):
         return self.safe_random_sample(self._random_choice, source)
+# EOF

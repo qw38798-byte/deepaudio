@@ -8,12 +8,12 @@ from einops import rearrange
 from deepaudio.protocol.model import Codec
 
 
-class CODEC(StrEnum):
+class CodecType(StrEnum):
     DYNA = auto()
     DAC = auto()
 
 
-class VQ(StrEnum):
+class VqType(StrEnum):
     RVQ = auto()
     FSQ = auto()
 
@@ -90,13 +90,13 @@ class CodecHelper(nn.Module, Codec):
     """
     def __init__(
         self,
-        codec_type: CODEC = CODEC.DYNA,
+        codec_type: CodecType = CodecType.DYNA,
         frozen: bool = True,
     ):
         super().__init__()
 
         self.codec_type = codec_type
-        self.vq_type: VQ = None
+        self.vq_type: VqType = None
         self.init_codec(codec_type)
 
         if frozen:
@@ -110,17 +110,17 @@ class CodecHelper(nn.Module, Codec):
             self.model.eval()
         return self
 
-    def init_codec(self, codec_type: CODEC = CODEC.DYNA):
+    def init_codec(self, codec_type: CodecType = CodecType.DYNA):
         match codec_type:
-            case CODEC.DYNA:
+            case CodecType.DYNA:
                 from deepaudio.model import load_model
                 self._model = load_model("dynacodec")
-                self.vq_type = VQ.FSQ
+                self.vq_type = VqType.FSQ
 
-            case CODEC.DAC:
+            case CodecType.DAC:
                 from deepaudio.zoo.dac import DAC
                 self._model = DAC()
-                self.vq_type = VQ.RVQ
+                self.vq_type = VqType.RVQ
             case _:
                 raise NotImplementedError(f"{codec_type} not implemented")
 
@@ -148,9 +148,9 @@ class CodecHelper(nn.Module, Codec):
     def parse_codes_or_latents(self, codes_or_latents: Tensor) -> Tensor:
         # batch_size, time_steps, num_codebooks, codebook_dim
         match self.vq_type:
-            case VQ.FSQ:
+            case VqType.FSQ:
                 return rearrange(codes_or_latents, "b t c d -> b t (c d)")
-            case VQ.RVQ:
+            case VqType.RVQ:
                 # The residual addition of RVQ is after out_proj,
                 # therefore sum over codebooks is inappropriate.
                 # return codes.sum(dim=-2)

@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 
 
-class CRITERION(StrEnum):
+class CriterionType(StrEnum):
     L1: str = auto()
     L2: str = auto()
     LOG_MAG: str = auto()
@@ -9,7 +9,7 @@ class CRITERION(StrEnum):
     SDR: str = auto()
 
 
-class LOSS(StrEnum):
+class LossType(StrEnum):
     MEL: str = auto()
     STFT: str = auto()
     SDR: str = auto()

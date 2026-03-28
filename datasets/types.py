@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 
 
-class DATASET(StrEnum):
+class DatasetName(StrEnum):
     MUSDB_HQ: str = auto()
     RAWSTEMS: str = auto()
     BTPAB: str = auto()
@@ -15,7 +15,7 @@ class DATASET(StrEnum):
     DAC: str = auto()
 
 
-class SUBSET(StrEnum):
+class SubsetName(StrEnum):
     TRAIN: str = auto()
     VALID: str = auto()
     TEST: str = auto()

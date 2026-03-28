@@ -4,9 +4,9 @@ import torch
 from torch import nn, Tensor
 from torch.nn.utils.parametrizations import weight_norm as WN
 
-from deepaudio.module import ACT, Act, NORM, Norm
+from deepaudio.module import ActType, Act, NormType, Norm
 
-from .types import EXPERT
+from .types import ExpertType
 from .registry import ExpertRegistry
 from ..deep_embed import DeepEmbed
 
@@ -44,15 +44,15 @@ def _create_dropout(p: float | None):
         return nn.Identity()
 
 
-@ExpertRegistry.register(EXPERT.LINEAR)
+@ExpertRegistry.register(ExpertType.LINEAR)
 class Linear(nn.Linear): ...
 
 
-@ExpertRegistry.register(EXPERT.LAZY_LINEAR)
+@ExpertRegistry.register(ExpertType.LAZY_LINEAR)
 class LazyLinear(nn.LazyLinear): ...
 
 
-@ExpertRegistry.register(EXPERT.FFN)
+@ExpertRegistry.register(ExpertType.FFN)
 class FFN(nn.Module):
     """
     This class implements a flexible feed-forward neural network that can be configured
@@ -71,8 +71,8 @@ class FFN(nn.Module):
         bias: bool = True,
         dim_feedforward: Optional[int] = None,
         num_layers: int = 2,
-        norm_type: NORM = None,
-        act_type: ACT = ACT.SILU,
+        norm_type: NormType = None,
+        act_type: ActType = ActType.SILU,
         dropout: Optional[float] = None,
         weight_norm: bool = False,
         # Deep Embedding

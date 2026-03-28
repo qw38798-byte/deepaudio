@@ -1,7 +1,7 @@
 # Import utils
 from .utils import ModelRegistry
-from .types import MODEL
-from .protocol import Model
+from .types import ModelName
+from deepaudio.protocol.model import Model
 from .factory import load_model, load_weights
 
 # Import models
@@ -10,7 +10,7 @@ from .legacy.dynacodec import DynaCodec as _DynaCodec
 
 __all__ = [
     "ModelRegistry",
-    "MODEL",
+    "ModelName",
     "Model",
     "load_model",
 ]

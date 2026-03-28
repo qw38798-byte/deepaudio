@@ -15,7 +15,7 @@ STEP_OUTPUTS = Dict[
 ]
 
 
-class ACT(Protocol):
+class ActType(Protocol):
     tokenizer: CodebookBasedTokenizer
     model: Transformer
     helper: AudioHelper

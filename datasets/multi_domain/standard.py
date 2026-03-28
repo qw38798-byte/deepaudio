@@ -5,7 +5,7 @@ from typing import List, Dict
 import torch
 from torch.utils.data import Dataset
 
-from ..types import DATASET, SUBSET
+from ..types import DatasetName, SubsetName
 from ..registry import DatasetRegistry
 from ..utils import SegmentMixin, RandomSubsetDataset
 from ..protocol import SegmentDataset, AudioAugment
@@ -52,7 +52,7 @@ class MultiDomain(SegmentMixin, Dataset):
 
     **Parameters:**
     ----------
-    datasets : Dict[DATASET, List[SUBSET]], optional
+    datasets : Dict[DatasetName, List[SubsetName]], optional
         Dictionary mapping dataset identifiers to their subsets.
         If None, uses the default `_ALL_SUPPORTED_DATASETS` configuration.
         
@@ -82,18 +82,18 @@ class MultiDomain(SegmentMixin, Dataset):
     Custom dataset configuration:
     ```python
     custom_config = {
-        DATASET.COMMON_VOICE: [SUBSET.TRAIN, SUBSET.VALID],
-        DATASET.MUSDB_HQ: [SUBSET.TRAIN],
-        DATASET.AUDIOSET: [SUBSET.TRAIN]
+        DatasetName.COMMON_VOICE: [SubsetName.TRAIN, SubsetName.VALID],
+        DatasetName.MUSDB_HQ: [SubsetName.TRAIN],
+        DatasetName.AUDIOSET: [SubsetName.TRAIN]
     }
     dataset = MultiDomain(datasets=custom_config, duration=6.0)
     ```
 
     With augmentation enabled:
     ```python
-    from deepaudio.module.audio import AudioAugment, TASK
+    from deepaudio.module.audio import AudioAugment, TaskType
     
-    augmenter = AudioAugment.from_preset(sample_rate=44100, task=TASK.CODEC)
+    augmenter = AudioAugment.from_preset(sample_rate=44100, task=TaskType.CodecType)
     dataset = MultiDomain(augment=augmenter, enable_augment=True)
     ```
 
@@ -116,18 +116,18 @@ class MultiDomain(SegmentMixin, Dataset):
         Exports sample segments from all configured datasets for debugging.
     """
     _ALL_SUPPORTED_DATASETS = {
-        DATASET.DAPS: None,
-        DATASET.COMMON_VOICE: [SUBSET.TRAIN, SUBSET.TEST, SUBSET.VALID],
-        DATASET.VCTK: None,
-        DATASET.JAMENDO: None,
-        DATASET.MUSDB_HQ: [SUBSET.TRAIN, SUBSET.TEST],
-        DATASET.RAWSTEMS: [SUBSET.TRAIN, SUBSET.TEST],
-        DATASET.AUDIOSET: [SUBSET.TRAIN, SUBSET.VALID],
+        DatasetName.DAPS: None,
+        DatasetName.COMMON_VOICE: [SubsetName.TRAIN, SubsetName.TEST, SubsetName.VALID],
+        DatasetName.VCTK: None,
+        DatasetName.JAMENDO: None,
+        DatasetName.MUSDB_HQ: [SubsetName.TRAIN, SubsetName.TEST],
+        DatasetName.RAWSTEMS: [SubsetName.TRAIN, SubsetName.TEST],
+        DatasetName.AUDIOSET: [SubsetName.TRAIN, SubsetName.VALID],
     }
 
     def __init__(
         self,
-        datasets: Dict[DATASET, List[SUBSET]] = None,
+        datasets: Dict[DatasetName, List[SubsetName]] = None,
         num_channels: int = 2,
         sample_rate: int = 44100,
         duration: float = 10.,
@@ -149,7 +149,7 @@ class MultiDomain(SegmentMixin, Dataset):
         self.augment = augment
         self._enable_augment = augment is not None
 
-        self.datasets: Dict[DATASET, SegmentDataset] = {}
+        self.datasets: Dict[DatasetName, SegmentDataset] = {}
 
         for name, subsets in datasets.items():
             cls = DatasetRegistry.get(name)

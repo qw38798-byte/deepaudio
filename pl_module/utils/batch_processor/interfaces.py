@@ -4,7 +4,7 @@ from typing import Protocol, Tuple, Dict
 from torch import Tensor
 
 
-class BATCH(StrEnum):
+class BatchLayout(StrEnum):
     # (waveform,)
     ANONYMOUS = auto()
 

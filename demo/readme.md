@@ -119,3 +119,9 @@
 - [DAC 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dac/music/recon.mp3)
 - [DynaCodec 重建](https://raw.githubusercontent.com/rookiejune/deepaudio/main/demo/codec/assets/dynacodec/music/recon.mp3)
 
+## 文本指导下的``波形到波形''统一学习范式
+
+目前满足``波形到波形''范式的方法的困境在于要么只能处理生成任务，要么只能处理回归任务。
+前者的例子包括市面上大部分支持生成声音的大语言模型(如Qwen3)和生成模型(如MusicGen),
+后者的例子包括文本指导下的音源分离方法(如AudioSep)。
+

@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 
 
-class AUGMENT(StrEnum):
+class AugmentType(StrEnum):
     SWAP_CHANNELS: str = auto()
     NOISE: str = auto()
     GAIN: str = auto()

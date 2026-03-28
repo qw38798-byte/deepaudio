@@ -11,7 +11,7 @@ from deepaudio.loss import RecLoss
 from deepaudio.utils.plotter import plot_moe_monitors, plot_hist
 
 from deepaudio.loss.protocol import MultipleLoss
-from .protocol import Codec
+from deepaudio.protocol.model import Codec
 
 
 class CodecABC(LightningModuleAdapter):

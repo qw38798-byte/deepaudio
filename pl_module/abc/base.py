@@ -13,8 +13,8 @@ from deepaudio.environ import DEFAULT_WORKSPACE
 
 from ..utils import (
     CallbackConfig,
-    OPTIMIZER, OptimizerConfig,
-    SCHEDULER, SchedulerConfig,
+    OptimizerType, OptimizerConfig,
+    SchedulerType, SchedulerConfig,
 )
 
 
@@ -66,17 +66,17 @@ class BaseLightningModule(pl.LightningModule):
     @property
     def optimizer_config(self):
         if self._optimizer_config is None:
-            self._optimizer_config = OptimizerConfig(name=OPTIMIZER.ADAM)
+            self._optimizer_config = OptimizerConfig(name=OptimizerType.ADAM)
         return self._optimizer_config
 
     @property
     def scheduler_config(self):
         if self._scheduler_config is None:
-            self._scheduler_config = SchedulerConfig(name=SCHEDULER.COSINE)
+            self._scheduler_config = SchedulerConfig(name=SchedulerType.COSINE)
         return self._scheduler_config
 
     def configure_optimizers(self):
-        if self.optimizer_config.name == OPTIMIZER.MUON:
+        if self.optimizer_config.name == OptimizerType.MUON:
             muon_parameters, adamw_parameters = self.muon_and_other_parameters
             optimizer = self.optimizer_config.create(
                 _require_grad_only(muon_parameters),

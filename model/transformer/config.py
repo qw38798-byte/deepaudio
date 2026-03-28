@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
-from deepaudio.module import NORM
+from deepaudio.module import NormType
 from deepaudio.module.attention import Attention
-from deepaudio.module.projector import Projector, EXPERT
+from deepaudio.module.projector import Projector, ExpertType
 from deepaudio.module.modulation import FiLM
 from deepaudio.module.hyper_connection import HyperConnection
 
@@ -40,11 +40,11 @@ class LayerConfig:
     rope_theta: Optional[float] = 10000.
     causal: Optional[bool] = None
     # Projector
-    expert_type: EXPERT = EXPERT.FFN
+    expert_type: ExpertType = ExpertType.FFN
     num_experts: Optional[int] = None
     top_k: int = 2
     #
-    norm_type: Optional[NORM] = NORM.LAYER
+    norm_type: Optional[NormType] = NormType.LAYER
     #
     expansion_rate: Optional[int] = None
     dynamic_hc: bool = False

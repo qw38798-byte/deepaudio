@@ -2,7 +2,7 @@ import torch
 from torch import nn, Tensor
 from einops import rearrange
 
-from .projector import Projector, EXPERT
+from .projector import Projector, ExpertType
 
 
 class Mixer(nn.Module):
@@ -19,7 +19,7 @@ class Mixer(nn.Module):
         self.token_mixer = Projector.from_kwargs(
             in_features=num_tokens,
             out_features=num_tokens,
-            expert_type=EXPERT.FFN,
+            expert_type=ExpertType.FFN,
             dim_feedforward=num_tokens * token_expansion,
             **projector_kwargs
         )
@@ -28,7 +28,7 @@ class Mixer(nn.Module):
         self.channel_mixer = Projector.from_kwargs(
             in_features=num_channels,
             out_features=num_channels,
-            expert_type=EXPERT.FFN,
+            expert_type=ExpertType.FFN,
             dim_feedforward=num_channels * channel_expansion,
             **projector_kwargs
         )

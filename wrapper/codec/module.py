@@ -7,7 +7,7 @@ from lightning.pytorch import LightningModule
 
 from deepaudio.utils.io import IOHandler
 from deepaudio.utils.helper import AudioHelper
-from deepaudio.datasets.types import DATASET
+from deepaudio.datasets.types import DatasetName
 from deepaudio.protocol.model.codec import Codec
 from deepaudio.evaluator.codec import CodecEvaluator
 
@@ -153,7 +153,7 @@ class CodecWrapper(PlotMixin, LightningModule):
                 sample_rate
             )
 
-    def eval_on(self, dataset: DATASET, *args, **kwargs):
+    def eval_on(self, dataset: DatasetName, *args, **kwargs):
         return self._eval_functions[dataset](self, *args, **kwargs)
 
     @torch.inference_mode()

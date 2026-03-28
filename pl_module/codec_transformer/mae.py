@@ -8,9 +8,9 @@ from lightning.pytorch.utilities import rank_zero_only
 
 from deepaudio.model import load_weights
 from deepaudio.pl_module.abc import LightningModuleAdapter
-from deepaudio.framework.masked_autoencoder import MaskedAutoEncoder, TASK
+from deepaudio.framework.masked_autoencoder import MaskedAutoEncoder, TaskType
 from deepaudio.wrapper.tokenizer import CodebookBasedTokenizer
-from deepaudio.module.projector import Projector, EXPERT
+from deepaudio.module.projector import Projector, ExpertType
 
 from deepaudio.utils.helper import AudioHelper
 
@@ -22,7 +22,7 @@ END = "<END>"
 MASK = "<MASK>"
 
 
-class ACT(LightningModuleAdapter):
+class ActType(LightningModuleAdapter):
     """ Hierarchical Auto-Regressive Prediction for Codec Pre-training
     """
     model: Transformer
@@ -54,14 +54,14 @@ class ACT(LightningModuleAdapter):
         })
 
         task_heads={
-            TASK.REG: Projector.from_kwargs(
-                self.model.hidden_size, embedding_dim, expert_type=EXPERT.LINEAR,
+            TaskType.REG: Projector.from_kwargs(
+                self.model.hidden_size, embedding_dim, expert_type=ExpertType.LINEAR,
             )
         }
 
         if use_info_nce:
-            task_heads[TASK.INFO_NCE] = Projector.from_kwargs(
-                self.model.hidden_size, embedding_dim, expert_type=EXPERT.LINEAR,
+            task_heads[TaskType.INFO_NCE] = Projector.from_kwargs(
+                self.model.hidden_size, embedding_dim, expert_type=ExpertType.LINEAR,
             )
 
         self.mask_autoencoder = MaskedAutoEncoder(
@@ -113,12 +113,12 @@ class ACT(LightningModuleAdapter):
             negative_embedding=negative_embedding
         )
 
-        rec_loss = loss_dict[TASK.REG]
-        info_nce_loss = loss_dict.get(TASK.INFO_NCE, 0)
+        rec_loss = loss_dict[TaskType.REG]
+        info_nce_loss = loss_dict.get(TaskType.INFO_NCE, 0)
         loss = rec_loss + info_nce_loss * 0.01
 
         if use_logger:
-            self.log_dict(loss_dict, prefix="MAE-ACT")
+            self.log_dict(loss_dict, prefix="MAE-ActType")
             self.log("loss", loss, prog_bar=True)
 
         prediction = results["prediction"]
@@ -172,6 +172,6 @@ class ACT(LightningModuleAdapter):
         else:
             desc = f"/{desc}"
 
-        self.log_figures(f"ACT/input v.s. rec{desc}", raw_figs)
-        self.log_figures(f"ACT/masked v.s. rec z{desc}", z_figs)
-        self.log_figures(f"ACT/masked v.s. rec codes{desc}", codes_figs)
+        self.log_figures(f"ActType/input v.s. rec{desc}", raw_figs)
+        self.log_figures(f"ActType/masked v.s. rec z{desc}", z_figs)
+        self.log_figures(f"ActType/masked v.s. rec codes{desc}", codes_figs)

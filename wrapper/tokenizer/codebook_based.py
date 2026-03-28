@@ -3,7 +3,7 @@ from typing import Optional
 
 from lightning.pytorch import LightningModule
 
-from deepaudio.model.types import MODEL
+from deepaudio.model.types import ModelName
 from deepaudio.model.protocol import Codec, Tokenizer
 from deepaudio.model import load_model
 
@@ -39,13 +39,13 @@ class CodebookBasedTokenizer(CodebookMixin, LightningModule, Tokenizer):
     @classmethod
     def from_kwargs(
         cls,
-        name: MODEL,
+        name: ModelName,
         checkpoint_path: Optional[str] = None,
     ):
         match name:
-            case MODEL.DYNACODEC:
+            case ModelName.DYNACODEC:
                 ...
-            case MODEL._DYNACODEC:
+            case ModelName._DYNACODEC:
                 ...
             case _:
                 raise NotImplementedError(f"name={name}")

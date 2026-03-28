@@ -1,4 +1,4 @@
 from .dataset import TextGuided
-from .protocol import Instruction
-from .parser import InstructionParser
-from .realizer import InstructionRealizer
+from .protocol import TaskName, Triplet, Request, BundleSet
+from .tasks import TaskRegistry
+from .proxy import TaskProxy

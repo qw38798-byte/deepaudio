@@ -4,13 +4,13 @@ from tqdm import tqdm
 from pathlib import Path
 
 from deepaudio.datasets.test import DAC
-from deepaudio.datasets.types import DATASET
+from deepaudio.datasets.types import DatasetName
 from deepaudio.wrapper import utils
 
 from ..module import CodecWrapper
 
 
-@CodecWrapper.register(DATASET.DAC)
+@CodecWrapper.register(DatasetName.DAC)
 def eval_dac(
     self: CodecWrapper,
     save_dir: Path = None,

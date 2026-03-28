@@ -6,7 +6,7 @@ from einops import rearrange
 
 from deepaudio.loss.info_nce import InfoNCE
 
-from .types import TASK
+from .types import TaskType
 from .functional import unmask_scatter, apply_bert_style_mask
 from .plot import plot_grid
 
@@ -17,9 +17,9 @@ class MaskedAutoEncoder(nn.Module):
     unmask_scatter = staticmethod(unmask_scatter)
     def __init__(
         self,
-        task_heads: Dict[TASK, nn.Module],
+        task_heads: Dict[TaskType, nn.Module],
         mask_ratio: float = 0.75,
-        task_losses: Optional[Dict[TASK, nn.Module]] = None,
+        task_losses: Optional[Dict[TaskType, nn.Module]] = None,
     ):
         super().__init__()
 
@@ -29,9 +29,9 @@ class MaskedAutoEncoder(nn.Module):
 
         if task_losses is None:
             task_losses = nn.ModuleDict({
-                TASK.REG: nn.MSELoss(),
-                TASK.CLS: nn.CrossEntropyLoss(),
-                TASK.INFO_NCE: InfoNCE()
+                TaskType.REG: nn.MSELoss(),
+                TaskType.CLS: nn.CrossEntropyLoss(),
+                TaskType.INFO_NCE: InfoNCE()
             })
         self.task_losses = task_losses
 
@@ -86,8 +86,8 @@ class MaskedAutoEncoder(nn.Module):
         target_embedding: Tensor,
         return_prediction: bool = False,
     ):
-        predicted_patches = self.task_heads[TASK.REG](masked_representation)
-        loss_fn = self.task_losses[TASK.REG]
+        predicted_patches = self.task_heads[TaskType.REG](masked_representation)
+        loss_fn = self.task_losses[TaskType.REG]
         loss = loss_fn(predicted_patches, target_embedding)
         if return_prediction:
             return loss, predicted_patches
@@ -98,8 +98,8 @@ class MaskedAutoEncoder(nn.Module):
         masked_representation: Tensor,
         masked_token_label: Tensor,
     ):
-        predicted_patches = self.task_heads[TASK.CLS](masked_representation)
-        loss_fn = self.task_losses[TASK.CLS]
+        predicted_patches = self.task_heads[TaskType.CLS](masked_representation)
+        loss_fn = self.task_losses[TaskType.CLS]
         return loss_fn(predicted_patches, masked_token_label)
 
     def compute_info_nce_loss(
@@ -108,8 +108,8 @@ class MaskedAutoEncoder(nn.Module):
         positive_embedding: Tensor,
         negative_embedding: Tensor,
     ):
-        predicted_patches = self.task_heads[TASK.INFO_NCE](masked_representation)
-        loss_fn = self.task_losses[TASK.INFO_NCE]
+        predicted_patches = self.task_heads[TaskType.INFO_NCE](masked_representation)
+        loss_fn = self.task_losses[TaskType.INFO_NCE]
         return loss_fn(predicted_patches, positive_embedding, negative_embedding)
 
     def compute_all_losses(
@@ -118,8 +118,8 @@ class MaskedAutoEncoder(nn.Module):
         target_embedding: Optional[Tensor] = None,
         masked_token_label: Optional[Tensor] = None,
         negative_embedding: Optional[Tensor] = None,
-        objectives: List[TASK] = None,
-    ) -> Dict[TASK, Tensor]:
+        objectives: List[TaskType] = None,
+    ) -> Dict[TaskType, Tensor]:
         """Compute the multi-task loss of Masked Autoencoder.
         
         Args:
@@ -148,16 +148,16 @@ class MaskedAutoEncoder(nn.Module):
         if objectives is None:
             objectives = self.objectives
 
-        if TASK.REG in objectives:
-            losses[TASK.REG], prediction = self.compute_regression_loss(
+        if TaskType.REG in objectives:
+            losses[TaskType.REG], prediction = self.compute_regression_loss(
                 masked_representation, target_embedding, return_prediction=True
             )
 
-        if TASK.CLS in objectives:
-            losses[TASK.CLS] = self.compute_classification_loss(masked_representation, masked_token_label)
+        if TaskType.CLS in objectives:
+            losses[TaskType.CLS] = self.compute_classification_loss(masked_representation, masked_token_label)
 
-        if TASK.INFO_NCE in objectives:
-            losses[TASK.INFO_NCE] = self.compute_info_nce_loss(masked_representation, target_embedding, negative_embedding)
+        if TaskType.INFO_NCE in objectives:
+            losses[TaskType.INFO_NCE] = self.compute_info_nce_loss(masked_representation, target_embedding, negative_embedding)
         return losses, dict(prediction=prediction)
 
     @property

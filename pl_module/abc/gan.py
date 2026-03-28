@@ -3,7 +3,7 @@ import torch
 from deepaudio.loss.protocol import GANLoss
 
 from .standard import LightningModuleAdapter
-from ..utils.config import OPTIMIZER, OptimizerConfig
+from ..utils.config import OptimizerType, OptimizerConfig
 
 
 class GANAdapter(LightningModuleAdapter):
@@ -27,7 +27,7 @@ class GANAdapter(LightningModuleAdapter):
         # Change default optimizer config
         if self._optimizer_config is None:
             self._optimizer_config = OptimizerConfig(
-                name=OPTIMIZER.ADAM,
+                name=OptimizerType.ADAM,
                 optimizer_kwargs={"betas": (0.5, 0.9)},
             )
         return self._optimizer_config
@@ -36,7 +36,7 @@ class GANAdapter(LightningModuleAdapter):
     def optimizer_config_D(self):
         if self._optimizer_config_D is None:
             self._optimizer_config_D = OptimizerConfig(
-                name=OPTIMIZER.ADAM,
+                name=OptimizerType.ADAM,
                 optimizer_kwargs={"lr": 1e-5, "betas": (0.5, 0.9)},
             )
         return self._optimizer_config_D

@@ -9,8 +9,10 @@ from typing import Tuple
 from pathlib import Path
 from dataclasses import dataclass
 from deepaudio.utils.sad import SourceActivityDetector
-from deepaudio.utils.types import KEY, DATASET, LABEL
+from deepaudio.utils.types import KEY, DatasetName, LabelName
 from tqdm import tqdm
+
+META_DIRNAME = "meta"
 
 
 @dataclass(eq=False)
@@ -20,13 +22,13 @@ class Preprocessor:
     sample_rate: int = 44100
     duration: float = 3.
     overlap_ratio: float = 0.25
-    sources: Tuple[LABEL] = (LABEL.BASS, LABEL.DRUMS, LABEL.OTHER, LABEL.VOCALS)
+    sources: Tuple[LabelName] = (LabelName.BASS, LabelName.DRUMS, LabelName.OTHER, LabelName.VOCALS)
     enable_hdf5: bool = True
     def __post_init__(self):
         self.workspace = Path(self.workspace)
 
-    def process(self, dataset: DATASET):
-        if dataset == DATASET.MUSDB_HQ:
+    def process(self, dataset: DatasetName):
+        if dataset == DatasetName.MUSDB_HQ:
             self.process_musdb()
         else:
             raise NotImplementedError(f"{dataset}")
@@ -38,20 +40,20 @@ class Preprocessor:
             overlap_ratio=self.overlap_ratio,
         )
 
-        save_dir: Path = self.workspace / DATASET.META
+        save_dir: Path = self.workspace / META_DIRNAME
 
         if self.enable_hdf5:
-            hdf5s_dir = save_dir / "hdf5s" / DATASET.MUSDB_HQ
+            hdf5s_dir = save_dir / "hdf5s" / DatasetName.MUSDB_HQ
 
         for subset in ["train", "test"]:
-            sources = (LABEL.BASS, LABEL.DRUMS, LABEL.OTHER, LABEL.VOCALS)
+            sources = (LabelName.BASS, LabelName.DRUMS, LabelName.OTHER, LabelName.VOCALS)
             dataset = MUSDB_HQ(
                 root=self.root,
                 subset=subset,
                 sources=sources,
             )
 
-            meta_dict = { key: [] for key in (KEY.URI, KEY.OFFSET, KEY.LABEL) }
+            meta_dict = { key: [] for key in (KEY.URI, KEY.OFFSET, KEY.LabelName) }
 
             for track in tqdm(dataset):
                 audio, sr, num_frames, name = track
@@ -85,16 +87,16 @@ class Preprocessor:
                             )
 
                 else:
-                    uri = self.root / DATASET.MUSDB_HQ / subset / file_path
+                    uri = self.root / DatasetName.MUSDB_HQ / subset / file_path
 
                 for i, source in enumerate(sources):
                     indices = sad.calculate_salient_indices(audio[i])
                     meta_dict[KEY.OFFSET] += indices
                     meta_dict[KEY.URI] += [uri] * len(indices)
-                    meta_dict[KEY.LABEL] += [source] * len(indices)
+                    meta_dict[KEY.LabelName] += [source] * len(indices)
 
             df = pd.DataFrame(meta_dict)
-            indices_dir = save_dir / "indices" /DATASET.MUSDB_HQ
+            indices_dir = save_dir / "indices" /DatasetName.MUSDB_HQ
             indices_dir.mkdir(parents=True, exist_ok=True)
             df.to_csv(indices_dir / f"{subset}.csv")
 # EOF

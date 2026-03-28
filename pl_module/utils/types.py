@@ -1,3 +1,3 @@
-from .batch_processor import BATCH
-from .optimizer import OPTIMIZER
-from .scheduler import SCHEDULER
+from .batch_processor import BatchLayout
+from .optimizer import OptimizerType
+from .scheduler import SchedulerType

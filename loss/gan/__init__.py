@@ -1,1 +1,1 @@
-from .mixin import GANMixin, MODEL
+from .mixin import GANMixin, GanType

@@ -1,6 +1,6 @@
 from torch import nn, Tensor
 
-from ..norm import NORM, Norm
+from ..norm import NormType, Norm
 from ..projector import Projector
 
 from .mixin import AlignMixin
@@ -16,7 +16,7 @@ class FiLM(nn.Module, AlignMixin):
     def __init__(
         self,
         hidden_size: int,
-        norm_type: NORM = NORM.LAYER,
+        norm_type: NormType = NormType.LAYER,
         use_attention: bool = False,
         **attn_kwargs,
     ):

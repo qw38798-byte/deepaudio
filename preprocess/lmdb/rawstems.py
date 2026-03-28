@@ -11,11 +11,11 @@ from torchaudio.functional import resample
 from deepaudio.datasets import RawStemsTrain
 from deepaudio.environ import DEFAULT_DATASET_DIR
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 
-@ProcessorRegistry.register(DATASET.RAWSTEMS)
+@ProcessorRegistry.register(DatasetName.RAWSTEMS)
 class RawStemsProcessor(DatasetProcessor):
     @torch.inference_mode()
     def process(
@@ -46,8 +46,8 @@ class RawStemsProcessor(DatasetProcessor):
         device: str = "cuda",
     ):
         if not force:
-            if name in self.base.profiles[DATASET.RAWSTEMS]:
-                print(f"Skip {name}: {self.base.profiles[DATASET.RAWSTEMS][name]}")
+            if name in self.base.profiles[DatasetName.RAWSTEMS]:
+                print(f"Skip {name}: {self.base.profiles[DatasetName.RAWSTEMS][name]}")
                 return
             elif sr is None:
                 print(f"Skip {name}: no available audios")
@@ -83,4 +83,4 @@ class RawStemsProcessor(DatasetProcessor):
                 profiles[label] = len(segment_list)
 
             txn.commit()
-        self.base.update_profile({DATASET.RAWSTEMS: {name: profiles}})
+        self.base.update_profile({DatasetName.RAWSTEMS: {name: profiles}})

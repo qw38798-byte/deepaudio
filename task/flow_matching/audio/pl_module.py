@@ -7,7 +7,7 @@ from matplotlib.axes import Axes
 from lightning.pytorch.utilities import rank_zero_only
 
 from deepaudio.pl_module.abc import LightningModuleAdapter
-from deepaudio.utils.helper import AudioHelper, LanguageHelper, CodecHelper, CODEC, LLM
+from deepaudio.utils.helper import AudioHelper, LanguageHelper, CodecHelper, CodecType, LlmType
 from deepaudio.protocol.module.vector_quantizer import EncodeOutput as VQEncodeOutput
 from deepaudio.framework.flow_matching import ContinuousFlowMatching
 
@@ -18,8 +18,8 @@ class AudioLatentFlowMatching(LightningModuleAdapter):
     model: FlowMatchingTransformer
     def __init__(
         self,
-        codec_type: CODEC = CODEC.DYNA,
-        language_model_type: LLM = LLM.BERT,
+        codec_type: CodecType = CodecType.DYNA,
+        language_model_type: LlmType = LlmType.BERT,
         domain: Literal["codes", "latents"] = "codes",
         flow_matching_type: Literal["discrete", "continuous"] = "continuous",
         subdir="AudioLFM",

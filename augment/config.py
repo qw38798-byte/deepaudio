@@ -1,7 +1,7 @@
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping
 
-from .core.types import AUGMENT
+from .core.types import AugmentType
 
 
 @dataclass(eq=False)
@@ -13,7 +13,7 @@ class AugmentSpec:
         AugmentSpec(type="noise", kwargs={"snr": (5.0, 15.0)}, p=0.5)
     """
 
-    type: AUGMENT | str
+    type: AugmentType | str
     kwargs: dict[str, Any] = field(default_factory=dict)
     p: float = 1.0
     enabled: bool = True

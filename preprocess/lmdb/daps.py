@@ -8,14 +8,14 @@ from tqdm import tqdm
 from deepaudio.datasets.daps import DAPS
 from deepaudio.environ import DAPS_DATASET_DIR
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 
 Profile = Dict[str, int]
 
 
-@ProcessorRegistry.register(DATASET.DAPS)
+@ProcessorRegistry.register(DatasetName.DAPS)
 class DAPSProcessor(DatasetProcessor):
     @torch.inference_mode()
     def process(

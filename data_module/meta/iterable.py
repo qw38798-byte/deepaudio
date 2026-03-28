@@ -13,21 +13,22 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from deepaudio.utils.transform import AudioTransform
-from deepaudio.utils.types import KEY, LABEL, DATASET
+from deepaudio.utils.types import KEY, LabelName, DatasetName
 
 SAMPLE = Dict[KEY, Tensor]
+META_DIRNAME = "meta"
 
 
 @dataclass(eq=False)
-class META(IterableDataset):
+class IterableMetaDataset(IterableDataset):
     root: str = "workspace"
     duration: float = 3.0
     sample_rate: int = 44100
     num_sources: int = None
-    data_format: Tuple[KEY] = (KEY.AUDIO, KEY.LABEL)
+    data_format: Tuple[KEY] = (KEY.AUDIO, KEY.LabelName)
     sample_per_source: bool = True
-    datasets: Tuple[DATASET] =(DATASET.MUSDB_HQ,)
-    sources: Tuple[LABEL] = (LABEL.BASS, LABEL.DRUMS, LABEL.OTHER, LABEL.VOCALS)
+    datasets: Tuple[DatasetName] =(DatasetName.MUSDB_HQ,)
+    sources: Tuple[LabelName] = (LabelName.BASS, LabelName.DRUMS, LabelName.OTHER, LabelName.VOCALS)
     transform: Callable[[Tensor], Tensor] = AudioTransform()
     def __post_init__(
         self,
@@ -45,7 +46,7 @@ class META(IterableDataset):
             }
             self.num_transforms = len(self.transform.transform_types)
 
-        if KEY.LABEL in self.data_format:
+        if KEY.LabelName in self.data_format:
             self.label_to_id = {
                 source_type: i for i, source_type in enumerate(self.sources)
             }
@@ -56,7 +57,7 @@ class META(IterableDataset):
         meta_list = []
 
         for dataset in self.datasets:
-            csv_path = self.root / DATASET.META / "indices" / dataset / "train.csv"
+            csv_path = self.root / META_DIRNAME / "indices" / dataset / "train.csv"
             df = pd.read_csv(csv_path)
             meta_list += df.to_dict(orient="records")
 
@@ -73,7 +74,7 @@ class META(IterableDataset):
             source: [] for source in self.sources
         }
         for meta in meta_list:
-            meta_list_per_source[meta[KEY.LABEL]].append(meta)
+            meta_list_per_source[meta[KEY.LabelName]].append(meta)
 
         return meta_list_per_source
 
@@ -124,7 +125,7 @@ class META(IterableDataset):
 
     def _load_sample(self, meta: Dict):
         uri: str = meta[KEY.URI]
-        label = meta[KEY.LABEL]
+        label = meta[KEY.LabelName]
         offset = meta[KEY.OFFSET]
 
         if uri.endswith(".wav"):
@@ -169,7 +170,7 @@ class META(IterableDataset):
             match key:
                 case KEY.AUDIO:
                     sample[key] = audio
-                case KEY.LABEL:
+                case KEY.LabelName:
                     sample[key] = F.one_hot(
                         torch.tensor(self.label_to_id[label]),
                         self.num_labels
@@ -184,7 +185,7 @@ class META(IterableDataset):
     @staticmethod
     def worker_init_fn(worker_id):
         worker_info = get_worker_info()
-        dataset: META = worker_info.dataset
+        dataset: IterableMetaDataset = worker_info.dataset
         metas_per_worker = math.ceil(len(dataset._meta_list) / worker_info.num_workers)
 
         start = worker_id * metas_per_worker

@@ -12,13 +12,13 @@ from deepaudio.datasets.btpab import BTPAB
 from deepaudio.datasets.urban import URBAN
 from deepaudio.datasets.a2b import A2B10R1, A2B10R2, A2B4MP, A2B2MP
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 DTYPE = Literal["URBAN", "BTPAB", "10-A2B-R1", "10-A2B-R2", "4-A2B-MP", "2-A2B-MP"]
 
 
-@ProcessorRegistry.register(DATASET.A2B)
+@ProcessorRegistry.register(DatasetName.A2B)
 class A2BProcessor(DatasetProcessor):
     @torch.inference_mode()
     def process(

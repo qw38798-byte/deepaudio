@@ -6,7 +6,7 @@ import pandas as pd
 from torch import nn, Tensor
 
 from deepaudio.loss.time import si_snr
-from deepaudio.loss.spectrogram import MultiMelLoss, MultiSTFTLoss, CRITERION
+from deepaudio.loss.spectrogram import MultiMelLoss, MultiSTFTLoss, CriterionType
 
 
 class CodecEvaluator(nn.Module):
@@ -32,7 +32,7 @@ class CodecEvaluator(nn.Module):
             sample_rate=44100,
             n_fft_list=n_fft_list,
             n_mels_list=n_mels_list,
-            criterion_list=[CRITERION.LOG_MAG],
+            criterion_list=[CriterionType.LOG_MAG],
             normalized=False,
         )
 
@@ -40,7 +40,7 @@ class CodecEvaluator(nn.Module):
         # Using two different FFT sizes for multi-resolution analysis
         self.stft_loss = MultiSTFTLoss(
             n_fft_list=(2048, 512),
-            criterion_list=[CRITERION.LOG_MAG],
+            criterion_list=[CriterionType.LOG_MAG],
             normalized=False,
         )
 

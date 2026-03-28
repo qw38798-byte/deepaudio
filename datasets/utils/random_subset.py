@@ -7,7 +7,7 @@ from torch.utils.data import Dataset
 from .mixin import SegmentMixin
 
 from ..registry import DatasetRegistry
-from ..types import DATASET, SUBSET
+from ..types import DatasetName, SubsetName
 
 
 class RandomSubsetDataset(SegmentMixin, Dataset):
@@ -27,8 +27,8 @@ class RandomSubsetDataset(SegmentMixin, Dataset):
     """
     def __init__(
         self,
-        name: DATASET,
-        subsets: SUBSET | List[SUBSET],
+        name: DatasetName,
+        subsets: SubsetName | List[SubsetName],
         steps_per_epoch: int = 100_000,
         *,
         num_channels: int = 2,

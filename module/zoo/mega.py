@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from ..utils import ConvBlock, ConvTransposeBlock, CABlock
 from ..wrapper import act, conv_nd
 from ..transformer.local import EncoderBlock as AttnBlock
-from deepaudio.utils.types import NORM, ACT
+from deepaudio.utils.types import NormType, ActType
 
 
 @dataclass(eq=False)
@@ -16,8 +16,8 @@ class ResBlock(nn.Module):
     channels: int
     kernel_size: int | Size = 3
     dilation: int | Size = 1
-    norm_type: NORM = NORM.GROUP
-    act_type: ACT = ACT.RELU
+    norm_type: NormType = NormType.GROUP
+    act_type: ActType = ActType.RELU
 
     def __post_init__(self):
         super().__init__()
@@ -46,8 +46,8 @@ class EncoderBlock(nn.Module):
     kernel_size: int | Size = 7
     dilation_list: Tuple[int] = (1, 3, 5)
     reduction: int = None
-    norm_type: NORM = NORM.GROUP
-    act_type: ACT = ACT.RELU
+    norm_type: NormType = NormType.GROUP
+    act_type: ActType = ActType.RELU
 
     def __post_init__(self):
         super().__init__()
@@ -104,8 +104,8 @@ class DecoderBlock(nn.Module):
     dilation_list: Tuple[int] = (1, 3, 5)
     reduction: int = None
     window_sizes: Tuple[int] = None
-    norm_type: NORM = NORM.RMS
-    act_type: ACT = ACT.SNAKE
+    norm_type: NormType = NormType.RMS
+    act_type: ActType = ActType.SNAKE
 
     def __post_init__(self):
         super().__init__()
@@ -187,8 +187,8 @@ class Encoder(nn.Sequential):
     stride_list: Tuple[int] = DEFAULT_STRIDE_LIST
     reduction_list: Tuple[int] = None
     kernel_size: int | Size = 7
-    norm_type: NORM = NORM.GROUP
-    act_type: ACT = ACT.RELU
+    norm_type: NormType = NormType.GROUP
+    act_type: ActType = ActType.RELU
     out_channels: int = 2048
 
     def __post_init__(self):
@@ -245,8 +245,8 @@ class Decoder(nn.Sequential):
     stride_list: Tuple[int] = tuple(reversed(DEFAULT_STRIDE_LIST))
     reduction_list: Tuple[int] = None
     kernel_size: int | Size = 7
-    norm_type: NORM = NORM.RMS
-    act_type: ACT = ACT.SNAKE
+    norm_type: NormType = NormType.RMS
+    act_type: ActType = ActType.SNAKE
     out_channels: int = 2
 
     def __post_init__(self):
@@ -290,5 +290,5 @@ class Decoder(nn.Sequential):
             act_type=self.act_type,
         ))
 
-        super().__init__(*layers, act(ACT.TANH))
+        super().__init__(*layers, act(ActType.TANH))
 # EOF

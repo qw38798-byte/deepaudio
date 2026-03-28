@@ -7,7 +7,7 @@ from einops import rearrange
 
 from deepaudio.protocol.module.vector_quantizer import EncodeOutput
 
-from ..projector import EXPERT, Projector
+from ..projector import ExpertType, Projector
 
 
 @dataclass
@@ -23,14 +23,14 @@ class FSQConfig:
     hidden_size: int
     level_list: Optional[Tuple[int]] = None
     num_codebooks: int = 64
-    expert_type: EXPERT = None
+    expert_type: ExpertType = None
 
     def __post_init__(self):
         if self.level_list is None:
             self.level_list = default_level_list(16)
 
         if self.expert_type is None:
-            self.expert_type = EXPERT.LINEAR
+            self.expert_type = ExpertType.LINEAR
 
         self.expert_type = str(self.expert_type)
 
@@ -299,7 +299,7 @@ class FiniteScalarQuantizer(nn.Module):
         hidden_size: int,
         level_list: Optional[List[int]] = None,
         num_codebooks: int = 1,
-        expert_type: Optional[EXPERT] = EXPERT.LINEAR,
+        expert_type: Optional[ExpertType] = ExpertType.LINEAR,
         **projector_kwargs,
     ):
         config = FSQConfig(

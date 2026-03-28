@@ -6,37 +6,37 @@ from torch import optim
 from torch.optim import lr_scheduler
 
 
-class SCHEDULER(StrEnum):
+class SchedulerType(StrEnum):
     COSINE = auto()
 
 
 @dataclass
 class SchedulerConfig:
-    name: SCHEDULER
+    name: SchedulerType
     scheduler_kwargs: Dict[str, Any] = field(default_factory=dict)
     interval: Literal["step", "epoch"] = "step"
     frequency: int = 1
     warmup_iters: int = 1000
     warmup_factor: float = 1e-2
 
-    _SCHEDULER_MAP: ClassVar[Dict[SCHEDULER, Any]] = {
-        SCHEDULER.COSINE: lr_scheduler.CosineAnnealingLR,
+    _SCHEDULER_MAP: ClassVar[Dict[SchedulerType, Any]] = {
+        SchedulerType.COSINE: lr_scheduler.CosineAnnealingLR,
     }
 
-    _DEFAULT_KWARGS: ClassVar[Dict[SCHEDULER, Any]] = {
-        SCHEDULER.COSINE: { "T_max": 100_00 }
+    _DEFAULT_KWARGS: ClassVar[Dict[SchedulerType, Any]] = {
+        SchedulerType.COSINE: { "T_max": 100_00 }
     }
 
     def __post_init__(self):
         self.name = str(self.name)
 
-    def _resolve_name(self) -> SCHEDULER:
-        if isinstance(self.name, SCHEDULER):
+    def _resolve_name(self) -> SchedulerType:
+        if isinstance(self.name, SchedulerType):
             return self.name
         try:
-            return SCHEDULER[self.name]
+            return SchedulerType[self.name]
         except KeyError:
-            return SCHEDULER(self.name)
+            return SchedulerType(self.name)
 
     def _create_warmup_scheduler(self, optimizer: optim.Optimizer):
         return lr_scheduler.LinearLR(

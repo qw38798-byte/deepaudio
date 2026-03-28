@@ -1,12 +1,12 @@
 from ..utils import _DataModule
 from ...datasets.rawstems import RawStemsTest, _TestBase
-from ...augment.types import PRESET
+from ...augment.types import PresetType
 from dataclasses import dataclass
 
 
 @dataclass(eq=False)
 class RawStems(_TestBase, _DataModule):
-    task: PRESET = PRESET.MSR
+    task: PresetType = PresetType.MSR
 
     def setup(self, stage):
         # TODO: Add support for RawStemsTrain

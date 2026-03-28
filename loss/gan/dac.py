@@ -8,11 +8,11 @@ from torchaudio.functional import resample
 from torchaudio.transforms import Spectrogram
 from einops import rearrange
 
-from deepaudio.module import ACT
+from deepaudio.module import ActType
 from deepaudio.module.block import ConvBlock
 
 from .mixin import GANMixin
-from .types import MODEL
+from .types import GanType
 
 
 BANDS = (0.1, 0.25, 0.5, 0.75)
@@ -25,7 +25,7 @@ def _WNConv(*args, **kwargs):
 def _ConvBlock(*args, **kwargs):
     return ConvBlock(
         *args, **kwargs,
-        norm_type=None, act_type=ACT.LEAKY_RELU,
+        norm_type=None, act_type=ActType.LEAKY_RELU,
         pre_norm=False, weight_norm=True
     )
 
@@ -234,7 +234,7 @@ class GANLoss(Discriminator, GANMixin):
         mpd_dim: int = 32,
         mrd_dim: int = 32,
         *args,
-        gan_type: MODEL = MODEL.Hinge,
+        gan_type: GanType = GanType.Hinge,
         gradient_penalty: Optional[float] = None,
         **kwargs,
     ):

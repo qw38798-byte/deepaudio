@@ -1,6 +1,6 @@
 from enum import StrEnum, auto
 
 
-class QUANTIZER(StrEnum):
+class QuantizerType(StrEnum):
     FSQ = auto()
     RVQ = auto()

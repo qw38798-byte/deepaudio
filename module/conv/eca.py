@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from einops import rearrange
 from .utils import ConvConfig, conv_nd
 from ..wrapper import adaptive_avg_pool_nd
-from ..act import ACT, Act
+from ..act import ActType, Act
 
 
 @dataclass
@@ -35,7 +35,7 @@ class ECA(nn.Module):
                 kernel_size=kernel_size,
                 bias=False  # No bias
             )),
-            Act(ACT.SIGMOID)
+            Act(ActType.SIGMOID)
         )
 
     def forward(self, x: Tensor) -> Tensor:

@@ -116,7 +116,7 @@ class Base(Dataset):
 #     def _load_track(self, name, label):
 #         if label not in self.profiles[name].keys():
 #             # "bass" -> "Bass"
-#             assert label == LABEL.BASS
+#             assert label == LabelName.BASS
 #             label = "Bass"
 
 #         id = random.choice(range(self.profiles[name][label]))
@@ -134,7 +134,7 @@ class Base(Dataset):
 #     def __init__(
 #         self,
 #         dataset_dir: Path = f"{DEFAULT_WORKSPACE}/lmdb",
-#         dataset_list: Tuple[DATASET] = (DATASET.MUSDB_HQ, DATASET.RAWSTEMS),
+#         dataset_list: Tuple[DatasetName] = (DatasetName.MUSDB_HQ, DatasetName.RAWSTEMS),
 #         augment: Augment = None,
 #     ):
 #         """
@@ -143,7 +143,7 @@ class Base(Dataset):
 #         Args:
 #             num_channels (int, optional): Number of audio channels. Defaults to 2.
 #             dataset_dir (Path, optional): Root directory of the dataset. Defaults to f"{DEFAULT_WORKSPACE}/lmdb".
-#             dataset_list (Tuple[DATASET], optional): List of datasets to load. Defaults to (DATASET.MUSDB_HQ, DATASET.RAWSTEMS).
+#             dataset_list (Tuple[DatasetName], optional): List of datasets to load. Defaults to (DatasetName.MUSDB_HQ, DatasetName.RAWSTEMS).
 #             augment (AudioAugment, optional): Audio augmentation configuration. Defaults to None.
 
 #         Note:
@@ -181,7 +181,7 @@ class Base(Dataset):
 #         self.name_list = sorted(list(self.profiles.keys()))
 
 #         # Create label to index mapping for classification tasks
-#         self.label_to_index = {label: i for i, label in enumerate(LABEL)}
+#         self.label_to_index = {label: i for i, label in enumerate(LabelName)}
 
 #         # Private class attributes
 #         self._ext = "mp3"  # Default audio file extension for export
@@ -272,7 +272,7 @@ class Base(Dataset):
 #     def _load_track(self, name, label):
 #         if label not in self.profiles[name].keys():
 #             # "bass" -> "Bass"
-#             assert label == LABEL.BASS
+#             assert label == LabelName.BASS
 #             label = "Bass"
 
 #         id = random.choice(range(self.profiles[name][label]))

@@ -13,3 +13,5 @@ wandb
 plotly
 flow_matching
 lmdb
+onnx
+onnxruntime

@@ -1,6 +1,6 @@
 from torch import nn, Tensor
 
-from deepaudio.module import NORM, Norm, ACT, Act
+from deepaudio.module import NormType, Norm, ActType, Act
 from deepaudio.module.dirichlet_tempering import ADT
 
 
@@ -9,8 +9,8 @@ class Router(nn.Module):
         self,
         hidden_size: int,
         num_experts: int,
-        norm_type: NORM = NORM.RMS,
-        act_type: ACT = ACT.SILU,
+        norm_type: NormType = NormType.RMS,
+        act_type: ActType = ActType.SILU,
         use_adt: bool = False,
         **adt_kwargs
     ):

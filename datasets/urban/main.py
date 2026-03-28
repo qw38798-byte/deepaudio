@@ -11,7 +11,7 @@ from deepaudio.utils.helper.ambisonic import scale_binaural
 class URBAN(Dataset):
     """
     ambisonic: Core Sound TetraMic and Tascam DR-680 MkII
-    binaural: HEAD acoustics HSU III.2 and SQobold
+    binaural: HeadType acoustics HSU III.2 and SQobold
     """
     def __init__(
         self,

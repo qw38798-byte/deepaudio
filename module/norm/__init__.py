@@ -1,9 +1,9 @@
-from .types import NORM
+from .types import NormType
 from .factory import create, Norm
 
 
 __all__ = [
-    "NORM",
+    "NormType",
     "create",
     "Norm",
 ]

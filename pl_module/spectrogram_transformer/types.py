@@ -1,17 +1,17 @@
 from enum import StrEnum, auto
 
 
-class INPUT(StrEnum):
+class InputType(StrEnum):
     PATCH: str = auto()
     FRAME: str = auto()
 
 
-class PIPELINE(StrEnum):
+class PipelineType(StrEnum):
     MAE: str = auto()
     AUDIOSET: str = auto()
 
 
-class HEAD(StrEnum):
+class HeadType(StrEnum):
     # Pretrain
     REC: str = auto() # reconstruction
     InfoNCE: str = auto()

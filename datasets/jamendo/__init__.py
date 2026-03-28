@@ -1,1 +1,1 @@
-from .dataset import JAMENDO
+from .dataset import Jamendo

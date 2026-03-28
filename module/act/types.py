@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 
 
-class ACT(StrEnum):
+class ActType(StrEnum):
     RELU: str = auto()
     LEAKY_RELU: str = auto()
     GELU: str = auto()

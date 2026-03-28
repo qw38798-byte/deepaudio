@@ -1,6 +1,6 @@
 from torch import Tensor, nn
 
-from ..norm import NORM, Norm
+from ..norm import NormType, Norm
 from ..attention.attn import Attention
 
 
@@ -8,7 +8,7 @@ class AlignMixin:
     @staticmethod
     def create_attns_for_alignment(
         hidden_size: int,
-        norm_type: NORM = NORM.LAYER,
+        norm_type: NormType = NormType.LAYER,
         num_heads: int = 8,
         **attn_kwargs,
     ):

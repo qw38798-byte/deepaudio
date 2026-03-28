@@ -9,10 +9,10 @@ from einops import rearrange
 from deepaudio.environ.zoo import SSAST_PATH
 
 from .model import ASTModel
-from .. import ZOO, PretrainedModelRegistry
+from .. import ZooName, PretrainedModelRegistry
 
 
-@PretrainedModelRegistry.register(ZOO.SSAST)
+@PretrainedModelRegistry.register(ZooName.SSAST)
 class SSAST(ASTModel):
     def __init__(
         self,

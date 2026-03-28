@@ -2,29 +2,29 @@ import inspect
 
 from torch import nn, Tensor
 from .snake import Snake1d
-from .types import ACT
+from .types import ActType
 from typing import Callable, Set
 
 
-def _act_cls(act_type: ACT):
+def _act_cls(act_type: ActType):
     match act_type:
-        case ACT.LEAKY_RELU:
+        case ActType.LEAKY_RELU:
             return nn.LeakyReLU
-        case ACT.GELU:
+        case ActType.GELU:
             return nn.GELU
-        case ACT.GLU:
+        case ActType.GLU:
             return nn.GLU
-        case ACT.TANH:
+        case ActType.TANH:
             return nn.Tanh
-        case ACT.PRELU:
+        case ActType.PRELU:
             return nn.PReLU
-        case ACT.RELU:
+        case ActType.RELU:
             return nn.ReLU
-        case ACT.SIGMOID:
+        case ActType.SIGMOID:
             return nn.Sigmoid
-        case ACT.SILU | ACT.SWISH:
+        case ActType.SILU | ActType.SWISH:
             return nn.SiLU
-        case ACT.SNAKE:
+        case ActType.SNAKE:
             return Snake1d
         case None:
             return nn.Identity
@@ -71,19 +71,19 @@ class _PrebuiltActivationCache:
         return {k: v for k, v in kwargs.items() if k in valid_params}
 
 
-def _prepare_kwargs(act_type: ACT, kwargs: dict) -> dict:
+def _prepare_kwargs(act_type: ActType, kwargs: dict) -> dict:
     processed = kwargs.copy()
 
     match act_type:
-        case ACT.SNAKE:
+        case ActType.SNAKE:
             if 'channels' not in processed:
                 raise ValueError("Snake activation requires 'channels' parameter")
 
-        case ACT.GLU:
+        case ActType.GLU:
             if 'dim' not in processed:
                 processed['dim'] = -1
 
-        case ACT.PRELU:
+        case ActType.PRELU:
             if 'num_parameters' not in processed:
                 processed['num_parameters'] = 1
     return processed
@@ -93,7 +93,7 @@ class ACTFactory:
     _signature = _PrebuiltActivationCache()
 
     @staticmethod
-    def create(act_type: ACT, *args, **kwargs):
+    def create(act_type: ActType, *args, **kwargs):
         if act_type is None:
             return nn.Identity()
 
@@ -104,18 +104,18 @@ class ACTFactory:
         return act_cls(*args, **filtered_kwargs)
 
 
-def create(act_type: ACT, *args, **kwargs):
+def create(act_type: ActType, *args, **kwargs):
     return ACTFactory.create(act_type, *args, **kwargs)
 
 
 class Act(nn.Module):
-    def __init__(self, act_type: ACT, *args, **kwargs):
+    def __init__(self, act_type: ActType, *args, **kwargs):
         super().__init__()
         self.act_type = act_type
         self.act_fn = ACTFactory.create(act_type, *args, **kwargs)
 
     @staticmethod
-    def channels_before(act_type: ACT, channels: int):
+    def channels_before(act_type: ActType, channels: int):
         """
         Get the number of channels before activation
 
@@ -126,15 +126,15 @@ class Act(nn.Module):
             _type_: before activation
         """
         match act_type:
-            case ACT.GLU:
+            case ActType.GLU:
                 return channels * 2
             case _:
                 return channels
 
     @staticmethod
-    def channels_after(act_type: ACT, channels: int):
+    def channels_after(act_type: ActType, channels: int):
         match act_type:
-            case ACT.GLU:
+            case ActType.GLU:
                 return channels // 2
             case _:
                 return channels

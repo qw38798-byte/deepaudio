@@ -10,10 +10,10 @@ from einops import rearrange
 from deepaudio.protocol.model.codec import VQEncodeOutput, Codec
 from deepaudio.environ import DEFAULT_PRETRAINED
 
-from .. import ZOO, PretrainedModelRegistry
+from .. import ZooName, PretrainedModelRegistry
 
 
-@PretrainedModelRegistry.register(ZOO.DAC)
+@PretrainedModelRegistry.register(ZooName.DAC)
 class DAC(nn.Module, Codec):
     """
     Original DAC weights, only used for mono audios.

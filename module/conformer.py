@@ -6,7 +6,7 @@
 
 # from .linear.ffn import FFNConfig, FFN
 # from .attention.vanilla import AttentionConfig, SelfAttention
-# from .act import ACT
+# from .act import ActType
 
 
 # class Conformer(nn.Module):
@@ -36,7 +36,7 @@
 #                 out_features=dim,
 #                 dim_feedforward=dim_feedforward,
 #                 num_layers=2,
-#                 act_type=ACT.SWISH,
+#                 act_type=ActType.SWISH,
 #                 dropout=dropout,
 #             ))
 #         })
@@ -87,7 +87,7 @@
 #                 out_features=dim,
 #                 dim_feedforward=dim_feedforward,
 #                 num_layers=2,
-#                 act_type=ACT.SWISH,
+#                 act_type=ActType.SWISH,
 #                 dropout=dropout,
 #             ))
 #         })

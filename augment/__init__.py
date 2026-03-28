@@ -1,12 +1,12 @@
-from .types import PRESET
-from .core.types import AUGMENT
+from .types import PresetType
+from .core.types import AugmentType
 from .factory import AudioAugment, preset_specs
 from .config import AugmentSpec, normalize_augment_specs
 
 
 __all__ = [
-    "PRESET",
-    "AUGMENT",
+    "PresetType",
+    "AugmentType",
     "AudioAugment",
     "create_augment",
     "preset_specs",

@@ -7,7 +7,7 @@ from torch.nn import functional as F
 from einops import rearrange, repeat, reduce
 
 from .utils import sinkhorn_log
-from ..norm import NORM, Norm
+from ..norm import NormType, Norm
 
 
 def _add_leading_dim(x: Tensor, n: int) -> torch.Tensor:
@@ -36,7 +36,7 @@ class HyperConnection(nn.Module):
         hidden_size: int = None,
         # mHC: https://arxiv.org/abs/2512.24880
         manifold_constrained: bool = True,
-        norm_type: NORM = NORM.RMS,
+        norm_type: NormType = NormType.RMS,
         prenorm: Optional[nn.Module] = None,
     ):
         """

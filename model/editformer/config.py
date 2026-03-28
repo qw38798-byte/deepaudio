@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import Optional, Literal, Dict, Any
 
-from deepaudio.module.norm import NORM
-from deepaudio.module.projector import Projector, EXPERT
+from deepaudio.module.norm import NormType
+from deepaudio.module.projector import Projector, ExpertType
 from deepaudio.module.hyper_connection import HyperConnection
 from deepaudio.module.attention import Attention
 from deepaudio.module.modulation import FiLM, HyperModulation
@@ -14,11 +14,11 @@ class LayerConfig:
     num_heads: int = 32
     num_kv_heads: Optional[int] = None
     # Projector
-    expert_type: EXPERT = EXPERT.FFN
+    expert_type: ExpertType = ExpertType.FFN
     num_experts: Optional[int] = None
     top_k: int = 2
     #
-    norm_type: Optional[NORM] = NORM.RMS
+    norm_type: Optional[NormType] = NormType.RMS
     #
     expansion_rate: Optional[int] = None
     dynamic_hc: bool = False

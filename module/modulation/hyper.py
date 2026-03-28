@@ -2,7 +2,7 @@ from typing import Optional
 
 from torch import nn, Tensor
 
-from ..act import ACT, Act
+from ..act import ActType, Act
 from ..dynamic_linear import DynamicLinear
 
 from .mixin import AlignMixin
@@ -46,7 +46,7 @@ class HyperModulation(nn.Module, AlignMixin):
         )
 
         self.out_proj = nn.Sequential(
-            Act(ACT.SILU),
+            Act(ActType.SILU),
             nn.Linear(hidden_size, hidden_size)
         )
 

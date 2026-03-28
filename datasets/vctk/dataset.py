@@ -9,14 +9,14 @@ from torch.utils.data import Dataset
 from deepaudio.environ import VCTK_DATASET_DIR
 
 from ..utils import SegmentMixin
-from ..registry import DatasetRegistry, DATASET
+from ..registry import DatasetRegistry, DatasetName
 
 
 def collate_speeches(dir: Path):
     return sorted([path.stem.split("_")[-1] for path in dir.iterdir()])
 
 
-@DatasetRegistry.register(DATASET.VCTK)
+@DatasetRegistry.register(DatasetName.VCTK)
 class VCTK(SegmentMixin, Dataset):
     """
     This CSTR VCTK Corpus includes around 44-hours of speech data uttered by 110 English speakers with various accents.

@@ -6,7 +6,7 @@ import torch
 import torchaudio
 
 from .base import Base
-from .types import LABEL
+from .types import LabelName
 
 
 class Source(Base):
@@ -30,7 +30,7 @@ class Source(Base):
         waveform, label = self._choice_track()
         # Apply data augmentation
         waveform = self.augment.forward(waveform)
-        return waveform, self.label_to_index[LABEL.get(label)]
+        return waveform, self.label_to_index[LabelName.get(label)]
 
     def export(self, save_dir: str = None, patience: int = 10):
         """
@@ -47,10 +47,10 @@ class Source(Base):
         save_dir.mkdir(parents=True, exist_ok=True)
 
         # Initialize dictionary to store one waveform per label
-        waveform_dict = {label: None for label in LABEL}
+        waveform_dict = {label: None for label in LabelName}
 
         # Try to find at least one sample for each label
-        for label in tqdm(LABEL, "Loading waveforms"):
+        for label in tqdm(LabelName, "Loading waveforms"):
             self._print(f"Loading waveform of {label}...")
             cur_patience = patience
 
@@ -63,7 +63,7 @@ class Source(Base):
                 cur_patience -= 1
 
         # Save found waveforms to disk
-        for label in tqdm(LABEL, "Saving waveforms"):
+        for label in tqdm(LabelName, "Saving waveforms"):
             if waveform_dict[label] is None:
                 self._print(f"Not Found: {label}")
                 continue

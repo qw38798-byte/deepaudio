@@ -3,13 +3,13 @@ from typing import Callable
 import torch
 from torch import nn, Tensor
 
-from .types import CRITERION
+from .types import CriterionType
 from .registry import CriterionRegistry
 
 LOSS_FN = Callable[[Tensor, Tensor], Tensor]
 
 
-@CriterionRegistry.register(CRITERION.LOG_MAG)
+@CriterionRegistry.register(CriterionType.LOG_MAG)
 class LogMagLoss(nn.Module):
     def __init__(
         self,
@@ -34,7 +34,7 @@ class LogMagLoss(nn.Module):
         return self.loss_fn(input, target)
 
 
-@CriterionRegistry.register(CRITERION.COMPLEX)
+@CriterionRegistry.register(CriterionType.COMPLEX)
 class ComplexLoss(nn.Module):
     def __init__(
         self,
@@ -54,12 +54,12 @@ class ComplexLoss(nn.Module):
         return real_loss + imag_loss
 
 
-@CriterionRegistry.register(CRITERION.L1)
+@CriterionRegistry.register(CriterionType.L1)
 class L1Loss(nn.L1Loss):
     ...
 
 
-@CriterionRegistry.register(CRITERION.L2)
+@CriterionRegistry.register(CriterionType.L2)
 class L2Loss(nn.MSELoss):
     ...
 # EOF

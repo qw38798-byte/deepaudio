@@ -5,9 +5,9 @@ from torch import nn, Tensor
 from einops import rearrange
 from einops.layers.torch import Rearrange
 
-from ..act import ACT, Act
-from ..norm import NORM, Norm
-from ..eca import ECA
+from ..act import ActType, Act
+from ..norm import NormType, Norm
+from ..conv.eca import ECA
 
 
 class Embedding(nn.Module):
@@ -18,7 +18,7 @@ class Embedding(nn.Module):
         kernel_size: int,
         hiddens: int = 64,
         use_eca: bool = False,
-        act_type: ACT = ACT.SNAKE,
+        act_type: ActType = ActType.SNAKE,
         shared: bool = False
     ):
         create_layer = lambda : nn.Sequential(
@@ -68,9 +68,9 @@ class Decompose(nn.Module):
         groups: int = 2,
         dropout: Optional[float] = None,
         share_embed: bool = False,
-
-        norm_type: NORM = None,
-        act_type: ACT = ACT.SNAKE,
+        use_eca: bool = False,
+        norm_type: NormType = None,
+        act_type: ActType = ActType.SNAKE,
     ):
         super().__init__()
 

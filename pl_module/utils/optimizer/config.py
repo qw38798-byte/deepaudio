@@ -16,7 +16,7 @@ except ImportError:
     MuonWithAdamW = None
 
 
-class OPTIMIZER(StrEnum):
+class OptimizerType(StrEnum):
     ADAM = auto()
     ADAMW = auto()
     SGD = auto()
@@ -26,27 +26,27 @@ class OPTIMIZER(StrEnum):
 
 @dataclass
 class OptimizerConfig:
-    name: OPTIMIZER
+    name: OptimizerType
     optimizer_kwargs: Dict[str, Any] = field(default_factory=dict)
 
-    _OPTIMIZER_MAP: ClassVar[Dict[OPTIMIZER, type]] = {
-        OPTIMIZER.ADAM: optim.Adam,
-        OPTIMIZER.ADAMW: optim.AdamW,
-        OPTIMIZER.SGD: optim.SGD,
-        OPTIMIZER.SGLD: SGLD,
-        OPTIMIZER.MUON: MuonWithAdamW
+    _OPTIMIZER_MAP: ClassVar[Dict[OptimizerType, type]] = {
+        OptimizerType.ADAM: optim.Adam,
+        OptimizerType.ADAMW: optim.AdamW,
+        OptimizerType.SGD: optim.SGD,
+        OptimizerType.SGLD: SGLD,
+        OptimizerType.MUON: MuonWithAdamW
     }
 
     def __post_init__(self):
         self.name = str(self.name)
 
-    def _resolve_name(self) -> OPTIMIZER:
-        if isinstance(self.name, OPTIMIZER):
+    def _resolve_name(self) -> OptimizerType:
+        if isinstance(self.name, OptimizerType):
             return self.name
         try:
-            return OPTIMIZER[self.name]
+            return OptimizerType[self.name]
         except KeyError:
-            return OPTIMIZER(self.name)
+            return OptimizerType(self.name)
 
     def create(self, params: Iterable, **new_kwargs) -> optim.Optimizer:
         optimizer_cls = self._OPTIMIZER_MAP[self._resolve_name()]

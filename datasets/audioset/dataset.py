@@ -12,11 +12,11 @@ from torch.utils.data import Dataset
 from deepaudio.environ import AUDIOSET_DATASET_DIR
 from deepaudio.datasets.utils import SegmentMixin
 
-from ..types import SUBSET, DATASET
+from ..types import SubsetName, DatasetName
 from ..registry import DatasetRegistry
 
 
-@DatasetRegistry.register(DATASET.AUDIOSET)
+@DatasetRegistry.register(DatasetName.AUDIOSET)
 class AudioSet(SegmentMixin, Dataset):
     """
     This is a restructured and consolidated version of the AudioSet dataset.
@@ -38,7 +38,7 @@ class AudioSet(SegmentMixin, Dataset):
     def __init__(
         self,
         dataset_dir: Path = AUDIOSET_DATASET_DIR,
-        subset: SUBSET = SUBSET.TRAIN,
+        subset: SubsetName = SubsetName.TRAIN,
         return_label: bool = False,
         num_channels: int = 2,
         duration: Optional[float] = None,
@@ -49,7 +49,7 @@ class AudioSet(SegmentMixin, Dataset):
         self.dataset_dir = Path(dataset_dir) / "audioset"
 
         match subset:
-            case SUBSET.VALID:
+            case SubsetName.VALID:
                 subset = "validation"
 
         self.csv_path = self.dataset_dir / f"{subset}.csv"

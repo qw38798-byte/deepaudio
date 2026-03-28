@@ -1,1 +1,1 @@
-from .module import METADM
+from .module import MetaDataModule

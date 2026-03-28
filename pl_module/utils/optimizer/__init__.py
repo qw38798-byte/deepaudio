@@ -1,1 +1,1 @@
-from .config import OPTIMIZER, OptimizerConfig
+from .config import OptimizerType, OptimizerConfig

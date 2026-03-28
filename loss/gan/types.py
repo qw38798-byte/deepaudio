@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 
 
-class MODEL(StrEnum):
+class GanType(StrEnum):
     Hinge = auto()
     GAN = auto()
     WGAN = auto()

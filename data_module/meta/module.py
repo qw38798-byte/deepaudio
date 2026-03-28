@@ -8,21 +8,23 @@ from torchaudio.datasets import MUSDB_HQ
 from lightning import pytorch as pl
 
 from deepaudio.utils.transform import AudioTransform
-from deepaudio.utils.types import LABEL, KEY
+from deepaudio.utils.types import LabelName, KEY
 
 from .preprocessor import Preprocessor
-from .indexed import META
+from .indexed import IndexedMetaDataset
 
-from deepaudio.utils.types import DATASET
+from deepaudio.utils.types import DatasetName
 
 from einops import rearrange
 from typing import List, Dict, Callable, Tuple
 from dataclasses import dataclass, field
 from pathlib import Path
 
+META_DIRNAME = "meta"
+
 
 @dataclass(eq=False)
-class METADM(pl.LightningDataModule):
+class MetaDataModule(pl.LightningDataModule):
     batch_size: int = 1
     sample_rate: int = 44100
     duration: float = 3.
@@ -31,10 +33,10 @@ class METADM(pl.LightningDataModule):
     transform: Callable[[Tensor], Tensor] = AudioTransform()
     root: str = "dataset"
     workspace: str = "workspace"
-    data_format: Tuple[KEY] = (KEY.AUDIO, KEY.LABEL)
+    data_format: Tuple[KEY] = (KEY.AUDIO, KEY.LabelName)
     sample_per_source: bool = True
-    datasets: Tuple[DATASET] = (DATASET.MUSDB_HQ,)
-    sources: Tuple[LABEL] = (LABEL.BASS, LABEL.DRUMS, LABEL.OTHER, LABEL.VOCALS)
+    datasets: Tuple[DatasetName] = (DatasetName.MUSDB_HQ,)
+    sources: Tuple[LabelName] = (LabelName.BASS, LabelName.DRUMS, LabelName.OTHER, LabelName.VOCALS)
     shuffle: bool = True
     num_workers: int = 8
     def __post_init__(self):
@@ -53,7 +55,7 @@ class METADM(pl.LightningDataModule):
 
     def preprocess(self):
         for dataset in self.datasets:
-            csv_path: Path = self.workspace / DATASET.META / "indices" / dataset / "train.csv"
+            csv_path: Path = self.workspace / META_DIRNAME / "indices" / dataset / "train.csv"
 
             if not csv_path.exists():
                 self.preprocessor.process(dataset)
@@ -63,7 +65,7 @@ class METADM(pl.LightningDataModule):
 
     def setup(self, stage = None):
         if stage == "fit":
-            self.train_dataset = META(
+            self.train_dataset = IndexedMetaDataset(
                 root=self.workspace, # Relys on Preprocessor
                 duration=self.duration,
                 sample_rate=self.sample_rate,

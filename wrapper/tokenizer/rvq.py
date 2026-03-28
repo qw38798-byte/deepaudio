@@ -3,7 +3,7 @@ from typing import Optional
 from lightning.pytorch import LightningModule
 
 from deepaudio.model import load_model
-from deepaudio.model.types import MODEL
+from deepaudio.model.types import ModelName
 from deepaudio.model.protocol import Codec, Tokenizer
 
 from .mixin import CodebookMixin
@@ -13,7 +13,7 @@ class RVQTokenizerWrapper(CodebookMixin, LightningModule, Tokenizer):
     """
     Wrap a Residual Vector Quantizer (RVQ) based codec as a tokenizer.
 
-    The RVQ is a variant of Vector Quantizer (VQ) that quantizes
+    The RVQ is a variant of Vector Quantizer (VqType) that quantizes
     the continuous representation z in a residual manner, i.e.,
     z_q = z_q_1 + z_q_2 + ... + z_q_n.
     """
@@ -44,13 +44,13 @@ class RVQTokenizerWrapper(CodebookMixin, LightningModule, Tokenizer):
     @classmethod
     def from_kwargs(
         cls,
-        name: MODEL,
+        name: ModelName,
         checkpoint_path: Optional[str] = None,
     ):
         model = load_model(name, checkpoint_path=checkpoint_path)
 
         match name:
-            case MODEL._DAC:
+            case ModelName._DAC:
                 num_channels = 1
                 num_codebooks = 9
                 codebook_size = 1024

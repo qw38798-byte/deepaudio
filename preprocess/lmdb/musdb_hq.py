@@ -8,14 +8,14 @@ from tqdm import tqdm
 
 from deepaudio.environ import MUSDBHQ_DATASET_DIR
 
-from .types import DATASET
+from .types import DatasetName
 from .registry import DatasetProcessor, ProcessorRegistry
 
 
 Profile = Dict[str, Dict[str, int]]
 
 
-@ProcessorRegistry.register(DATASET.MUSDB_HQ)
+@ProcessorRegistry.register(DatasetName.MUSDB_HQ)
 class MUSDBHQProcessor(DatasetProcessor):
     @torch.inference_mode()
     def process(

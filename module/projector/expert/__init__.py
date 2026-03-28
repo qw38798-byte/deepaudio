@@ -1,4 +1,4 @@
-from .types import EXPERT
+from .types import ExpertType
 from .registry import ExpertRegistry
 
 from .ffn import FFN

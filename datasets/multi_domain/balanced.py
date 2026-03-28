@@ -5,7 +5,7 @@ from typing import List, Dict
 import torch
 from torch.utils.data import Dataset
 
-from ..types import DATASET, SUBSET
+from ..types import DatasetName, SubsetName
 from ..registry import DatasetRegistry
 from ..utils import SegmentMixin, RandomSubsetDataset
 from ..protocol import SegmentDataset, AudioAugment
@@ -48,7 +48,7 @@ class BalancedMultiDomain(SegmentMixin, Dataset):
 
     **Parameters:**
     ----------
-    domain_datasets : Dict[str, Dict[DATASET, List[SUBSET]]], optional
+    domain_datasets : Dict[str, Dict[DatasetName, List[SubsetName]]], optional
         A nested dictionary defining the sampling structure.
         - Outer key: Domain name (e.g., "speech", "music").
         - Inner key: Dataset identifier.
@@ -95,17 +95,17 @@ class BalancedMultiDomain(SegmentMixin, Dataset):
     Custom domain configuration:
     ```python
     my_config = {
-        "speech": {DATASET.COMMON_VOICE: [SUBSET.TRAIN]},
-        "music": {DATASET.JAMENDO: None, DATASET.MUSDB_HQ: [SUBSET.TRAIN]}
+        "speech": {DatasetName.COMMON_VOICE: [SubsetName.TRAIN]},
+        "music": {DatasetName.JAMENDO: None, DatasetName.MUSDB_HQ: [SubsetName.TRAIN]}
     }
     dataset = BalancedMultiDomain(domain_datasets=my_config)
     ```
 
     Controlling augmentation dynamically:
     ```python
-    from deepaudio.module.audio import AudioAugment, TASK
+    from deepaudio.module.audio import AudioAugment, TaskType
 
-    augmenter = AudioAugment.from_preset(sample_rate=44100, task=TASK.CODEC)
+    augmenter = AudioAugment.from_preset(sample_rate=44100, task=TaskType.CodecType)
     dataset = BalancedMultiDomain(augment=augmenter) 
     
     # Enable augmentation when needed
@@ -119,22 +119,22 @@ class BalancedMultiDomain(SegmentMixin, Dataset):
     """
     _ALL_SUPPORTED_DATASETS = {
         SPEECH: {
-            DATASET.DAPS: None,
-            DATASET.COMMON_VOICE: [SUBSET.TRAIN, SUBSET.TEST, SUBSET.VALID],
-            DATASET.VCTK: None,
+            DatasetName.DAPS: None,
+            DatasetName.COMMON_VOICE: [SubsetName.TRAIN, SubsetName.TEST, SubsetName.VALID],
+            DatasetName.VCTK: None,
         },
         MUSIC: {
-            DATASET.JAMENDO: None,
-            DATASET.MUSDB_HQ: [SUBSET.TRAIN, SUBSET.TEST],
-            DATASET.RAWSTEMS: [SUBSET.TRAIN, SUBSET.TEST],
+            DatasetName.JAMENDO: None,
+            DatasetName.MUSDB_HQ: [SubsetName.TRAIN, SubsetName.TEST],
+            DatasetName.RAWSTEMS: [SubsetName.TRAIN, SubsetName.TEST],
         },
         ENV: {
-            DATASET.AUDIOSET: [SUBSET.TRAIN, SUBSET.VALID],
+            DatasetName.AUDIOSET: [SubsetName.TRAIN, SubsetName.VALID],
         }
     }
     def __init__(
         self,
-        domain_datasets: Dict[str, Dict[DATASET, List[SUBSET]]] = None,
+        domain_datasets: Dict[str, Dict[DatasetName, List[SubsetName]]] = None,
         num_channels: int = 2,
         sample_rate: int = 44100,
         duration: float = 10.,

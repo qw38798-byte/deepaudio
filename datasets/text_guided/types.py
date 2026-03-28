@@ -1,9 +1,9 @@
 from enum import StrEnum, auto
 
-from ..types import DATASET
+from ..types import DatasetName
 
 
-class PRIMARY(StrEnum):
+class PrimaryStem(StrEnum):
     VOCALS: str = 'Voc' # lead vocal (LV), backing vocal (BV), and group vocals (GV)
     RHYTHM: str = 'Rhy' # drum kits (DK) and percussions (PERC)
     GUITAR: str = 'Gtr' # acoustic (AG) and electric guitar (EG)
@@ -15,7 +15,7 @@ class PRIMARY(StrEnum):
     # MISC_ROOM: str = "MiscRoom"
 
 
-class SUBCATEGORY(StrEnum):
+class Subcategory(StrEnum):
     LEAD_VOCAL: str = "LV"
     # BACKING_VOCAL: str = "BV" # too many silences
     # GROUP_VOCALS: str = "GRP"
@@ -44,19 +44,19 @@ class SUBCATEGORY(StrEnum):
     # MISC_ROOM: str = "MiscRoom"
 
 
-SOURCE = PRIMARY | SUBCATEGORY
+SourceName = PrimaryStem | Subcategory
 
 
 ENABLED_SUBS = {
-    PRIMARY.VOCALS: [SUBCATEGORY.LEAD_VOCAL], # SUBCATEGORY.GROUP_VOCALS], # SUBCATEGORY.BACKING_VOCAL,
-    PRIMARY.RHYTHM: [SUBCATEGORY.DRUM_KITS, SUBCATEGORY.PERCUSSIONS],
-    PRIMARY.GUITAR: [SUBCATEGORY.ACOUSTIC_GUITAR, SUBCATEGORY.ELECTRIC_GUITAR],
-    PRIMARY.KEYBOARDS: [SUBCATEGORY.ACOUSTIC_PIANO, SUBCATEGORY.ELECTRIC_PIANO,  SUBCATEGORY.ORGAN], # SUBCATEGORY.MELLOTRONS,
-    PRIMARY.ORCHESTRA: [SUBCATEGORY.WOODWINDS], # SUBCATEGORY.STRINGS, SUBCATEGORY.BRASS,
-    PRIMARY.SYNTHESIZERS: [SUBCATEGORY.SYNTHESIZERS],
-    PRIMARY.BASS: [SUBCATEGORY.BASS],
-    # PRIMARY.MISC: [SUBCATEGORY.MISC],
-    # PRIMARY.MISC_ROOM: [SUBCATEGORY.MISC_ROOM],
+    PrimaryStem.VOCALS: [Subcategory.LEAD_VOCAL], # Subcategory.GROUP_VOCALS], # Subcategory.BACKING_VOCAL,
+    PrimaryStem.RHYTHM: [Subcategory.DRUM_KITS, Subcategory.PERCUSSIONS],
+    PrimaryStem.GUITAR: [Subcategory.ACOUSTIC_GUITAR, Subcategory.ELECTRIC_GUITAR],
+    PrimaryStem.KEYBOARDS: [Subcategory.ACOUSTIC_PIANO, Subcategory.ELECTRIC_PIANO,  Subcategory.ORGAN], # Subcategory.MELLOTRONS,
+    PrimaryStem.ORCHESTRA: [Subcategory.WOODWINDS], # Subcategory.STRINGS, Subcategory.BRASS,
+    PrimaryStem.SYNTHESIZERS: [Subcategory.SYNTHESIZERS],
+    PrimaryStem.BASS: [Subcategory.BASS],
+    # PrimaryStem.MISC: [Subcategory.MISC],
+    # PrimaryStem.MISC_ROOM: [Subcategory.MISC_ROOM],
 }
 
 TO_SUBCATEGORY = ENABLED_SUBS
@@ -68,6 +68,6 @@ TO_PRIMARY = {
 }
 
 
-class OPERATION(StrEnum):
+class OperationType(StrEnum):
     VOLUME_ADJUST: str = auto()
     REMOVE: str = auto()

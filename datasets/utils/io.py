@@ -47,18 +47,28 @@ def load_random_segment(path: str, duration: float | None, sample_rate: int):
         decoder = _TORCHCODEC_DECODER(path)
         if duration is None:
             duration = decoder.metadata.duration_seconds_from_header
-        start = random.random() * (decoder.metadata.duration_seconds_from_header - duration)
+            start = 0
+        else:
+            start = random.random() * (decoder.metadata.duration_seconds_from_header - duration)
         waveform = decoder.get_samples_played_in_range(start, start + duration).data
     else:
         if duration is None:
             duration = info.duration
-        num_total_frames = int(info.sample_rate * info.duration)
-        num_frames = int(info.sample_rate * duration)
+            num_frames = -1
+            start = 0
+        else:
+            num_frames = int(info.sample_rate * duration)
+            num_total_frames = int(info.sample_rate * info.duration)
+            start = random.randint(0, num_total_frames - num_total_frames)
+
         waveform, _ = torchaudio.load(
             path,
-            random.randint(0, num_total_frames - num_total_frames),
+            start,
             num_frames=num_frames
         )
+
     if info.sample_rate != sample_rate:
         waveform = resample(waveform, info.sample_rate, sample_rate)
+
     return waveform
+# EOF

@@ -12,11 +12,11 @@ from deepaudio.module.audio import AudioAugment
 from ..utils import SegmentMixin
 from ..musdb_hq import MUSDB_HQ
 from ..rawstems import RawStemsTrain
-from .types import PRIMARY, DATASET, PRIMARY_TO_DATASETS, PRIMARY_TO_SUB
+from .types import PrimaryStem, DatasetName, PRIMARY_TO_DATASETS, PRIMARY_TO_SUB
 
 
-DEFAULT_SOURCES = list(PRIMARY)
-DEFAULT_TARGETS = [PRIMARY.VOCALS, PRIMARY.BASS, PRIMARY.RHYTHM]
+DEFAULT_SOURCES = list(PrimaryStem)
+DEFAULT_TARGETS = [PrimaryStem.VOCALS, PrimaryStem.BASS, PrimaryStem.RHYTHM]
 
 
 class DynamicMixer(SegmentMixin, Dataset):
@@ -35,9 +35,9 @@ class DynamicMixer(SegmentMixin, Dataset):
         num_channels (int): Number of audio channels (1 for mono, 2 for stereo)
         sample_rate (int): Audio sampling rate in Hz
         duration (float): Duration of each audio segment in seconds
-        sources (List[PRIMARY]): Available audio source types for mixing
-        targets (List[PRIMARY]): Target source types to separate
-        datasets (Dict[DATASET, Any]): Loaded source datasets
+        sources (List[PrimaryStem]): Available audio source types for mixing
+        targets (List[PrimaryStem]): Target source types to separate
+        datasets (Dict[DatasetName, Any]): Loaded source datasets
         conditional (bool): Whether to use conditional separation mode
         steps_per_epoch (int): Virtual dataset length for training iteration
     """
@@ -47,9 +47,9 @@ class DynamicMixer(SegmentMixin, Dataset):
         num_channels: int = 2,
         sample_rate: int = 44100,
         duration: float = 2.,
-        sources: List[PRIMARY] = DEFAULT_SOURCES,
-        targets: List[PRIMARY] = DEFAULT_TARGETS,
-        datasets: List[DATASET] = [DATASET.RAWSTEMS, DATASET.MUSDBHQ],
+        sources: List[PrimaryStem] = DEFAULT_SOURCES,
+        targets: List[PrimaryStem] = DEFAULT_TARGETS,
+        datasets: List[DatasetName] = [DatasetName.RAWSTEMS, DatasetName.MUSDBHQ],
         mixture_augment: AudioAugment = None,
         target_augment: AudioAugment = None,
         conditional: bool = False,
@@ -66,7 +66,7 @@ class DynamicMixer(SegmentMixin, Dataset):
             num_channels: Number of audio channels (default: 2 for stereo)
             sample_rate: Audio sampling rate in Hz (default: 44100)
             duration: Duration of audio segments in seconds (default: 2.0)
-            sources: List of source types available for mixing (default: all PRIMARY types)
+            sources: List of source types available for mixing (default: all PrimaryStem types)
             targets: List of target source types to separate (default: vocals, bass, rhythm)
             datasets: Source datasets to use (default: RawStems and MUSDB-HQ)
             mixture_augment: Audio augmentation pipeline for mixture (default: None)
@@ -92,7 +92,7 @@ class DynamicMixer(SegmentMixin, Dataset):
         self.targets = sorted(targets)
 
         # Initialize source datasets
-        self.datasets: Dict[DATASET, Any] = self._init_datasets(datasets)
+        self.datasets: Dict[DatasetName, Any] = self._init_datasets(datasets)
 
         # Augmentation configuration
         self.mix_augment = mixture_augment
@@ -129,7 +129,7 @@ class DynamicMixer(SegmentMixin, Dataset):
         # Training configuration
         self.steps_per_epoch = steps_per_epoch
 
-    def _init_datasets(self, dataset_names: List[DATASET]) -> Dict[DATASET, Any]:
+    def _init_datasets(self, dataset_names: List[DatasetName]) -> Dict[DatasetName, Any]:
         """
         Initialize source datasets with consistent parameters.
         
@@ -148,9 +148,9 @@ class DynamicMixer(SegmentMixin, Dataset):
 
         for dataset_name in dataset_names:
             match dataset_name:
-                case DATASET.RAWSTEMS:
+                case DatasetName.RAWSTEMS:
                     dataset = RawStemsTrain(**kwargs)
-                case DATASET.MUSDBHQ:
+                case DatasetName.MUSDBHQ:
                     dataset = MUSDB_HQ(subset="train", **kwargs)
                 case _:
                     raise ValueError(f"Unknown dataset type: {dataset_name}")
@@ -162,7 +162,7 @@ class DynamicMixer(SegmentMixin, Dataset):
     def to_readable_label(self, label_index: Tensor):
         return ",".join([self.targets[i] for i in label_index])
 
-    def _primary_to_index_for_musdbhq(self, primary: PRIMARY) -> int:
+    def _primary_to_index_for_musdbhq(self, primary: PrimaryStem) -> int:
         """
         Map primary source type to MUSDB-HQ dataset index.
         
@@ -175,16 +175,16 @@ class DynamicMixer(SegmentMixin, Dataset):
             Index of the source in MUSDB-HQ tensors
         """
         match primary:
-            case PRIMARY.VOCALS:
+            case PrimaryStem.VOCALS:
                 return 3
-            case PRIMARY.BASS:
+            case PrimaryStem.BASS:
                 return 0
-            case PRIMARY.RHYTHM:
+            case PrimaryStem.RHYTHM:
                 return 1
             case _:
                 return 2  # "other" category
 
-    def random_choice_once(self, primary: PRIMARY) -> Tensor:
+    def random_choice_once(self, primary: PrimaryStem) -> Tensor:
         """
         Randomly select a single track of specified source type.
         
@@ -207,12 +207,12 @@ class DynamicMixer(SegmentMixin, Dataset):
 
         # Dataset-specific track selection logic
         match dataset_name:
-            case DATASET.RAWSTEMS:
+            case DatasetName.RAWSTEMS:
                 dataset: RawStemsTrain
                 sub = random.choice(PRIMARY_TO_SUB[primary])
                 waveform, *_ = dataset._random_choice(sub)
 
-            case DATASET.MUSDBHQ:
+            case DatasetName.MUSDBHQ:
                 index = random.randrange(len(dataset))
                 waveform, *_ = dataset[index]
                 # Extract specific source from MUSDB-HQ multi-source tensor
@@ -224,7 +224,7 @@ class DynamicMixer(SegmentMixin, Dataset):
 
         return waveform
 
-    def random_choice(self, primary: PRIMARY) -> Tensor:
+    def random_choice(self, primary: PrimaryStem) -> Tensor:
         """
         Randomly select and mix multiple tracks of specified source type.
         

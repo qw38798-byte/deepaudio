@@ -4,11 +4,11 @@ from pathlib import Path
 from torch.utils.data import Dataset
 
 from deepaudio.environ import DEFAULT_WORKSPACE
-from deepaudio.module.audio import AudioAugment, create_augment, PRESET
+from deepaudio.module.audio import AudioAugment, create_augment, PresetType
 
 from .anonymous import Anonymous
 from .attributed import Attributed
-from .types import DATASET
+from .types import DatasetName
 
 SPEECH = "speech"
 MUSIC = "music"
@@ -45,28 +45,28 @@ class DAC(Dataset):
         self.root = root
         self.num_channels = num_channels
         if augment is None:
-            augment = create_augment(sample_rate=44100, task=PRESET.CODEC)
+            augment = create_augment(sample_rate=44100, task=PresetType.CodecType)
         self.augment = augment
 
         self.dataset_list = {
             SPEECH: [],
-            MUSIC: [DATASET.MUSDB_HQ, DATASET.JAMENDO],
-            ENV: [DATASET.AUDIOSET],
+            MUSIC: [DatasetName.MUSDB_HQ, DatasetName.JAMENDO],
+            ENV: [DatasetName.AUDIOSET],
         }
 
         self.fullband_list = {
             SPEECH: [],
-            MUSIC: [DATASET.MUSDB_HQ, DATASET.JAMENDO],
-            ENV: [DATASET.AUDIOSET],
+            MUSIC: [DatasetName.MUSDB_HQ, DatasetName.JAMENDO],
+            ENV: [DatasetName.AUDIOSET],
         }
 
         self.daps = Anonymous(
-            root=self.get_sub_root(DATASET.DAPS),
+            root=self.get_sub_root(DatasetName.DAPS),
             num_channels=self.num_channels,
         )
 
         self.musdb = Attributed(
-            root=self.get_sub_root(DATASET.MUSDB_HQ),
+            root=self.get_sub_root(DatasetName.MUSDB_HQ),
             num_channels=self.num_channels,
         )
 
@@ -84,10 +84,10 @@ class DAC(Dataset):
                 # Item from other domains
                 dataset = random.choice(self.dataset_list[i])
 
-    def get_sub_root(self, dataset: DATASET):
+    def get_sub_root(self, dataset: DatasetName):
         return self.root / dataset
 
-    def load_anonymous(self, dataset: DATASET):
+    def load_anonymous(self, dataset: DatasetName):
         ...
 
     def load_attributed(self):

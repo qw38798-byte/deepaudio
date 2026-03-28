@@ -1,7 +1,7 @@
 from enum import StrEnum, auto
 
 
-class NORM(StrEnum):
+class NormType(StrEnum):
     RMS: str = auto()
     BATCH: str = auto()
     BATCH_1D: str = auto()

@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 
 from torch import Tensor
-from .model import SCNet as Core
+from .model import SCNet as _SCNet
 
 
 class SCNet(nn.Module):
@@ -55,35 +55,40 @@ class SCNet(nn.Module):
     Voc -> Mean SDR: 4.432349681854248, Median SDR: 2.6326980590820312
     """
     model_path: str = "/mnt/pami14/zhuyin/pretrained/scnet/model_scnet_ep_54_sdr_9.8051.ckpt"
-    def __init__(self):
+    num_channels: int = 2
+    sample_rate: int = 44100
+    def __init__(
+        self,
+    ):
         super().__init__()
 
-        self.model = Core(
+        self._model = _SCNet(
             dims=[4, 64, 128, 256],
             band_SR=[0.230, 0.370, 0.400],
             num_dplayer=8,
         )
-
-        self.label_list = self.model.sources
         self.use_condition = False
-        self.sample_rate = 44100
 
         state_dict = torch.load(f=self.model_path, weights_only=True)
-        self.model.load_state_dict(state_dict)
+        self._model.load_state_dict(state_dict)
 
-    @torch.inference_mode()
-    def forward(self, x: Tensor):
-        if x.ndim == 2:
-            x = x[None, ...]
-            y = self.model(x)
-            return y.squeeze(0)
-        return self.model(x)
+    def forward(self, mixture: Tensor):
+        # print(mixture.shape)
+        if mixture.ndim == 2:
+            mixture = mixture[None, ...]
+            stacked_waveforms = self._model(mixture)
+            stacked_waveforms = stacked_waveforms.squeeze(0)
+        else:
+            stacked_waveforms = self._model(mixture)
+        # print(stacked_waveforms.shape)
+        named_waveforms = {}
+        for i, label in enumerate(self._model.sources):
+            named_waveforms[label] = stacked_waveforms[:, i]
+        return named_waveforms
 
-    def dictionary(self, forward_output: Tensor):
-        est_dict = {}
-        for i, label in enumerate(self.label_list):
-            est_dict[label] = forward_output[i]
-        return est_dict
+    @property
+    def sources(self):
+        return self._model.sources
 
     # @torch.inference_mode()
     # def eval_rawstems(

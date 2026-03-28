@@ -2,10 +2,12 @@ from typing import Any, Dict
 from collections.abc import Mapping
 
 import torch
+import onnxruntime as ort
 from torch import nn
 
-from ..types import MODEL
-from ..protocol import Model
+from deepaudio.protocol.model import Model
+
+from ..types import ModelName
 from ..utils.registry import ModelRegistry
 
 
@@ -77,7 +79,7 @@ def _truncate_keys(keys: list[str], max_depth: int | None):
 
 
 def load_model(
-    name: MODEL,
+    name: ModelName,
     config: Any = None,
     checkpoint_path: str = None,
     old_to_new_keys: Dict[str, str] = {},
@@ -115,4 +117,44 @@ def translate_lightning_checkpoint(
         new_state_dict[new_key] = value
 
     return new_state_dict
+
+
+def load_onnx_model(model_path: str, device: str = 'cpu') -> Any:
+    """
+    Load ONNX model and create inference session.
+
+    Parameters:
+    ----------
+    model_path : str
+        Path to ONNX model file
+    device : str
+        Device to use for inference ('cpu' or 'cuda')
+
+    Returns:
+    -------
+    onnxruntime.InferenceSession
+        ONNX inference session
+    """
+    session_options = ort.SessionOptions()
+    session_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+
+    if 'cuda' in device:
+        providers = [
+            'CUDAExecutionProvider'
+        ]
+    else:
+        providers = ['CPUExecutionProvider']
+    print(providers, device)
+    try:
+        # Create inference session
+        session = ort.InferenceSession(
+            model_path,
+            providers=providers,
+            sess_options=session_options
+        )
+
+        return session
+
+    except Exception as e:
+        raise RuntimeError(f"Failed to load ONNX model from {model_path}: {str(e)}")
 # EOF

@@ -7,7 +7,7 @@ from torch.utils.data import Dataset, DataLoader
 from matplotlib import cm
 
 from deepaudio.pl_module.abc import LightningModuleAdapter
-from deepaudio.pl_module.utils import OPTIMIZER, OptimizerConfig
+from deepaudio.pl_module.utils import OptimizerType, OptimizerConfig
 from deepaudio.framework.flow_matching import DiscreteFlowMatching
 
 
@@ -203,7 +203,7 @@ class ExampleDiscrete2d(LightningModuleAdapter):
     def optimizer_config(self):
         if self._optimizer_config is None:
             self._optimizer_config = OptimizerConfig(
-                name=OPTIMIZER.ADAM,
+                name=OptimizerType.ADAM,
                 optimizer_kwargs={"lr": 1e-3},
             )
         return self._optimizer_config

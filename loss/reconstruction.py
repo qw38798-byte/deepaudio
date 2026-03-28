@@ -1,14 +1,19 @@
 """
 Audio codec reconstruction loss factories and presets.
 """
-
-from typing import Literal
+from enum import StrEnum, auto
 
 from .spectrogram import MultiSTFTLoss, MultiMelLoss
 from .time import SDRLoss
 
 from .multiple import MultipleLoss
-from .types import CRITERION
+from .types import CriterionType
+
+
+class PresetType(StrEnum):
+    DAC = auto()
+    DYNACODEC = auto()
+    DYNASEP = auto()
 
 
 class RecLoss(MultipleLoss):
@@ -36,7 +41,7 @@ class RecLoss(MultipleLoss):
     @classmethod
     def from_preset(
         cls,
-        name: Literal["DAC", "DynaCodec", "Balanced"],
+        name: PresetType,
         **multiple_loss_kwargs
     ) -> 'RecLoss':
         """
@@ -83,32 +88,32 @@ class RecLoss(MultipleLoss):
             them significantly may require retuning the training process.
         """
         match name:
-            case "DAC":
+            case PresetType.DAC:
                 # Origin: https://github.com/descriptinc/descript-audio-codec/blob/main/dac/nn/loss.py
                 # DAC uses a single, comprehensive multi-scale mel-spectrogram loss.
                 multi_mel = MultiMelLoss(
                     sample_rate=44100,
                     n_fft_list=(2048, 1024, 512, 256, 128, 64, 32),  # 7 scales
                     n_mels_list=(320, 160, 80, 40, 20, 10, 5),         # Corresponding mel bins
-                    criterion_list=[CRITERION.LOG_MAG]                 # Log-magnitude distance
+                    criterion_list=[CriterionType.LOG_MAG]                 # Log-magnitude distance
                 )
                 return cls(
                     module_list=[multi_mel],
                     name_list=["multi_mel"],
                     **multiple_loss_kwargs
                 )
-            case "DynaCodec":
+            case PresetType.DYNACODEC:
                 # DynaCodec combines time and frequency domain losses for a more
                 # balanced objective. Note the high weight (10x) on spectral terms.
                 multi_mel = MultiMelLoss(
                     sample_rate=44100,
                     n_fft_list=(2048, 1024, 512, 256, 128, 64, 32),
                     n_mels_list=(320, 160, 80, 40, 20, 10, 5),
-                    criterion_list=[CRITERION.LOG_MAG]
+                    criterion_list=[CriterionType.LOG_MAG]
                 )
                 multi_stft = MultiSTFTLoss(
                     n_fft_list=(2048, 1024, 512, 256),  # 4 STFT scales
-                    criterion_list=[CRITERION.LOG_MAG]
+                    criterion_list=[CriterionType.LOG_MAG]
                 )
                 si_sdr = SDRLoss()  # Scale-invariant Signal-to-Distortion Ratio
                 return cls(
@@ -121,6 +126,24 @@ class RecLoss(MultipleLoss):
             # It would need to be defined here if required.
             # case "Balanced":
             #     ... # Custom configuration
+            case PresetType.DYNASEP:
+                multi_mel = MultiMelLoss(
+                    sample_rate=44100,
+                    n_fft_list=(2048, 1024, 512, 256, 128, 64, 32),
+                    n_mels_list=(320, 160, 80, 40, 20, 10, 5),
+                    criterion_list=[CriterionType.LOG_MAG]
+                )
+                multi_stft = MultiSTFTLoss(
+                    n_fft_list=(2048, 1024, 512, 256),  # 4 STFT scales
+                    criterion_list=[CriterionType.LOG_MAG]
+                )
+                si_sdr = SDRLoss()  # Scale-invariant Signal-to-Distortion Ratio
+                return cls(
+                    module_list=[si_sdr, multi_mel, multi_stft],
+                    name_list=["si_sdr", "multi_mel", "multi_stft"],
+                    weight_list=[1., 10., 10.],  # Spectral losses are weighted 10x higher
+                    **multiple_loss_kwargs
+                )
             case _:
                 # This handles the situation where an unsupported preset name is provided.
                 raise ValueError(

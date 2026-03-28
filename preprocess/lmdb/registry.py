@@ -4,7 +4,7 @@ from typing import Dict
 from torch import Tensor
 from torchaudio.functional import resample
 
-from .types import DATASET
+from .types import DatasetName
 from .base import Base
 
 
@@ -48,7 +48,7 @@ class ProcessorRegistry:
         return decorator
 
     @classmethod
-    def get_processor(cls, dataset: DATASET, base: Base) -> DatasetProcessor:
+    def get_processor(cls, dataset: DatasetName, base: Base) -> DatasetProcessor:
         if dataset not in cls._registry:
             raise ValueError(f"No processor registered for dataset: {dataset}")
         return cls._registry[dataset](base)

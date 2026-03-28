@@ -1,4 +1,4 @@
-from .registry import PretrainedModelRegistry, ZOO
+from .registry import PretrainedModelRegistry, ZooName
 import warnings
 
 try:

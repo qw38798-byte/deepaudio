@@ -8,7 +8,7 @@ from torch.nn.utils import parametrizations
 from torch import Tensor
 from einops import rearrange, reduce
 
-from deepaudio.module.projector import EXPERT, Projector
+from deepaudio.module.projector import ExpertType, Projector
 
 
 @dataclass
@@ -16,7 +16,7 @@ class VQConfig:
     dim: int
     codebook_size: int
     codebook_dim: Optional[int] = None
-    expert_type = EXPERT.LINEAR
+    expert_type = ExpertType.LINEAR
     weight_norm: bool = False
     scale_grad_by_freq: bool = False
     enable_ema: bool = False
@@ -37,7 +37,7 @@ class LossDict:
 
 class VectorQuantizer(nn.Module):
     """
-    Implementation of VQ similar to Karpathy's repo: https://github.com/karpathy/deep-vector-quantization
+    Implementation of VqType similar to Karpathy's repo: https://github.com/karpathy/deep-vector-quantization
 
     Additionally uses following tricks from Improved VQGAN (https://arxiv.org/pdf/2110.04627.pdf):
     - Factorized codes: Perform nearest neighbor lookup in low-dimensional space

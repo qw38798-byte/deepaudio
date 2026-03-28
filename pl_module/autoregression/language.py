@@ -84,7 +84,7 @@ class AutoregressionPLM(AR):
 
     def default_optimizer(self, name):
         if name is None:
-            name = factory.OPTIMIZER.ADAMW
+            name = factory.OptimizerType.ADAMW
 
         config = factory.OptimizerConfig(
             name=name,

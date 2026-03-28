@@ -7,8 +7,8 @@ from einops.layers.torch import Rearrange
 from .dynamic import DynamicConv, DynamicConvTranspose, RouterConfig
 from ..utils import ConvConfig, ConvTransposeConfig, conv_nd, conv_transpose_nd
 
-from ...norm import NORM, Norm
-from ...act import ACT, Act
+from ...norm import NormType, Norm
+from ...act import ActType, Act
 
 
 @dataclass
@@ -20,8 +20,8 @@ class BlockConfig:
     for convolutional blocks.
 
     Args:
-        norm_type (NORM): Normalization type. Default: GROUP.
-        act_type (ACT): Activation function type. Default: RELU.
+        norm_type (NormType): Normalization type. Default: GROUP.
+        act_type (ActType): Activation function type. Default: RELU.
         pre_norm (bool): If True, normalize before operations. Default: True.
         weight_norm (bool): Apply weight normalization. Default: False.
         spectral_norm (bool): Apply spectral normalization. Default: False.
@@ -29,8 +29,8 @@ class BlockConfig:
     Note:
         weight_norm and spectral_norm cannot be used simultaneously.
     """
-    norm_type: NORM = NORM.GROUP
-    act_type: ACT = ACT.RELU
+    norm_type: NormType = NormType.GROUP
+    act_type: ActType = ActType.RELU
     pre_norm: bool = True
     weight_norm: bool = False
     spectral_norm: bool = False
@@ -57,9 +57,9 @@ def _apply_norm(
     return module
 
 
-def _norm(norm_type: NORM, channels: int, groups: int):
+def _norm(norm_type: NormType, channels: int, groups: int):
     # Create normalization layer with special handling for RMSNorm
-    if norm_type == NORM.RMS:
+    if norm_type == NormType.RMS:
         # RMSNorm requires channel-last format, so we rearrange
         norm = nn.Sequential(
             Rearrange(pattern="b c ... -> b ... c"),  # Channel-last
@@ -72,7 +72,7 @@ def _norm(norm_type: NORM, channels: int, groups: int):
     return norm
 
 
-def _act(act_type: ACT, channels: int):
+def _act(act_type: ActType, channels: int):
     # Create activation layer with appropriate parameters
     # dim=1 specifies channel dimension for activations that need it (e.g., PReLU)
     act = Act(act_type, dim=1, channels=channels)

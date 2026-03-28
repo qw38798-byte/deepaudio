@@ -7,7 +7,7 @@ from transformers.cache_utils import Cache
 
 from deepaudio.module.attention import Attention
 from deepaudio.module.mixer import Mixer
-from deepaudio.module.norm import NORM, Norm
+from deepaudio.module.norm import NormType, Norm
 from deepaudio.module.hyper_connection import HyperConnection
 from deepaudio.module.modulation import AdaNorm
 from deepaudio.utils.random import RandomProjection
@@ -265,7 +265,7 @@ class GridTransformer(nn.Module):
         num_heads: int = 8,
         num_kv_heads: Optional[int] = None,
         backend: str = "auto",
-        norm_type: NORM = NORM.RMS,
+        norm_type: NormType = NormType.RMS,
         expansion_rate: Optional[int] = None,
         dynamic_hc: bool = False,
         use_mhc: bool = False,

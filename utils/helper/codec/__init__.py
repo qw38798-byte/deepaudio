@@ -1,1 +1,1 @@
-from .codec import CodecHelper, CODEC
+from .codec import CodecHelper, CodecType

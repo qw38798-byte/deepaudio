@@ -9,7 +9,7 @@ from einops import rearrange, repeat
 from lightning.pytorch.utilities import rank_zero_only
 
 from deepaudio.pl_module.abc import LightningModuleAdapter
-from deepaudio.module.projector import Projector, EXPERT
+from deepaudio.module.projector import Projector, ExpertType
 from deepaudio.module.hyper_connection import plot_connection_matrix
 from deepaudio.utils.helper import AudioHelper
 
@@ -53,12 +53,12 @@ class UniMod(LightningModuleAdapter):
             CLS: Projector.from_kwargs(
                 in_features=self.model.hidden_size,
                 out_features=self.codec.num_codebooks * self.codec.codebook_dim * self.codec.codebook_size,
-                expert_type=EXPERT.LINEAR,
+                expert_type=ExpertType.LINEAR,
             ),
             REG: Projector.from_kwargs(
                 in_features=self.model.hidden_size,
                 out_features=self.codec.hidden_size if reg_target == "z" else self.codec.num_codebooks * self.codec.codebook_dim,
-                expert_type=EXPERT.FFN,
+                expert_type=ExpertType.FFN,
             ),
         })
 

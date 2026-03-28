@@ -1,22 +1,22 @@
 from enum import StrEnum, auto
 
-from deepaudio.datasets.rawstems.types import PRIMARY, SUB, PRIMARY_TO_SUB
+from deepaudio.datasets.rawstems.types import PrimaryStem, SubStem, PRIMARY_TO_SUB
 
 
-class DATASET(StrEnum):
+class DatasetName(StrEnum):
     RAWSTEMS: str = auto()
     MUSDBHQ: str = auto()
 
 
 PRIMARY_TO_DATASETS = {
-    PRIMARY.VOCALS: [DATASET.RAWSTEMS, DATASET.MUSDBHQ],
-    PRIMARY.RHYTHM: [DATASET.RAWSTEMS, DATASET.MUSDBHQ],
-    PRIMARY.GUITAR: [DATASET.RAWSTEMS],
-    PRIMARY.KEYBOARDS: [DATASET.RAWSTEMS],
-    PRIMARY.ORCHESTRA: [DATASET.RAWSTEMS],
-    PRIMARY.SYNTHESIZERS: [DATASET.RAWSTEMS],
-    PRIMARY.BASS: [DATASET.RAWSTEMS, DATASET.MUSDBHQ],
-    PRIMARY.MISC: [DATASET.RAWSTEMS],
-    PRIMARY.MISC_ROOM: [DATASET.RAWSTEMS],
+    PrimaryStem.VOCALS: [DatasetName.RAWSTEMS, DatasetName.MUSDBHQ],
+    PrimaryStem.RHYTHM: [DatasetName.RAWSTEMS, DatasetName.MUSDBHQ],
+    PrimaryStem.GUITAR: [DatasetName.RAWSTEMS],
+    PrimaryStem.KEYBOARDS: [DatasetName.RAWSTEMS],
+    PrimaryStem.ORCHESTRA: [DatasetName.RAWSTEMS],
+    PrimaryStem.SYNTHESIZERS: [DatasetName.RAWSTEMS],
+    PrimaryStem.BASS: [DatasetName.RAWSTEMS, DatasetName.MUSDBHQ],
+    PrimaryStem.MISC: [DatasetName.RAWSTEMS],
+    PrimaryStem.MISC_ROOM: [DatasetName.RAWSTEMS],
 }
 # EOF

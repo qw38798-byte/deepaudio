@@ -2,7 +2,7 @@ from enum import StrEnum
 
 
 # Paper: https://arxiv.org/html/2505.21827v1
-class PRIMARY(StrEnum):
+class PrimaryStem(StrEnum):
     VOCALS: str = 'Voc' # lead vocal (LV), backing vocal (BV), and group vocals (GV)
     RHYTHM: str = 'Rhy' # drum kits (DK) and percussions (PERC)
     GUITAR: str = 'Gtr' # acoustic (AG) and electric guitar (EG)
@@ -14,7 +14,7 @@ class PRIMARY(StrEnum):
     # MISC_ROOM: str = "MiscRoom"
 
 
-class SUB(StrEnum):
+class SubStem(StrEnum):
     LEAD_VOCAL: str = "LV"
     # BACKING_VOCAL: str = "BV"
     # GROUP_VOCALS: str = "GRP"
@@ -43,51 +43,51 @@ class SUB(StrEnum):
     # MISC_ROOM: str = "MiscRoom"
 
 PRIMARY_NO_SUB = [
-    PRIMARY.BASS,
-    PRIMARY.SYNTHESIZERS,
-    # PRIMARY.MISC,
-    # PRIMARY.MISC_ROOM,
+    PrimaryStem.BASS,
+    PrimaryStem.SYNTHESIZERS,
+    # PrimaryStem.MISC,
+    # PrimaryStem.MISC_ROOM,
 ]
 
 
 PRIMARY_TO_SUB = {
-    PRIMARY.VOCALS: [SUB.LEAD_VOCAL], # SUB.BACKING_VOCAL, SUB.GROUP_VOCALS],
-    PRIMARY.RHYTHM: [SUB.DRUM_KITS, SUB.PERCUSSIONS],
-    PRIMARY.GUITAR: [SUB.ACOUSTIC_GUITAR, SUB.ELECTRIC_GUITAR],
-    PRIMARY.KEYBOARDS: [SUB.ACOUSTIC_PIANO, SUB.ELECTRIC_PIANO, SUB.ORGAN], # SUB.MELLOTRONS,
-    PRIMARY.ORCHESTRA: [SUB.WOODWINDS], # SUB.STRINGS, SUB.BRASS,
-    PRIMARY.SYNTHESIZERS: [SUB.SYNTHESIZERS],
-    PRIMARY.BASS: [SUB.BASS],
-    # PRIMARY.MISC: [SUB.MISC],
-    # PRIMARY.MISC_ROOM: [SUB.MISC_ROOM],
+    PrimaryStem.VOCALS: [SubStem.LEAD_VOCAL], # SubStem.BACKING_VOCAL, SubStem.GROUP_VOCALS],
+    PrimaryStem.RHYTHM: [SubStem.DRUM_KITS, SubStem.PERCUSSIONS],
+    PrimaryStem.GUITAR: [SubStem.ACOUSTIC_GUITAR, SubStem.ELECTRIC_GUITAR],
+    PrimaryStem.KEYBOARDS: [SubStem.ACOUSTIC_PIANO, SubStem.ELECTRIC_PIANO, SubStem.ORGAN], # SubStem.MELLOTRONS,
+    PrimaryStem.ORCHESTRA: [SubStem.WOODWINDS], # SubStem.STRINGS, SubStem.BRASS,
+    PrimaryStem.SYNTHESIZERS: [SubStem.SYNTHESIZERS],
+    PrimaryStem.BASS: [SubStem.BASS],
+    # PrimaryStem.MISC: [SubStem.MISC],
+    # PrimaryStem.MISC_ROOM: [SubStem.MISC_ROOM],
 }
 
 
 SUB_TO_PRIMARY = {
-    SUB.LEAD_VOCAL: PRIMARY.VOCALS,
-    # SUB.BACKING_VOCAL: PRIMARY.VOCALS,
-    # SUB.GROUP_VOCALS: PRIMARY.VOCALS,
+    SubStem.LEAD_VOCAL: PrimaryStem.VOCALS,
+    # SubStem.BACKING_VOCAL: PrimaryStem.VOCALS,
+    # SubStem.GROUP_VOCALS: PrimaryStem.VOCALS,
 
-    SUB.DRUM_KITS: PRIMARY.RHYTHM,
-    SUB.PERCUSSIONS: PRIMARY.RHYTHM,
+    SubStem.DRUM_KITS: PrimaryStem.RHYTHM,
+    SubStem.PERCUSSIONS: PrimaryStem.RHYTHM,
 
-    SUB.ACOUSTIC_GUITAR: PRIMARY.GUITAR,
-    SUB.ELECTRIC_GUITAR: PRIMARY.GUITAR,
+    SubStem.ACOUSTIC_GUITAR: PrimaryStem.GUITAR,
+    SubStem.ELECTRIC_GUITAR: PrimaryStem.GUITAR,
 
-    SUB.ACOUSTIC_PIANO: PRIMARY.KEYBOARDS,
-    SUB.ELECTRIC_PIANO: PRIMARY.KEYBOARDS,
-    # SUB.MELLOTRONS: PRIMARY.KEYBOARDS,
-    SUB.ORGAN: PRIMARY.KEYBOARDS,
+    SubStem.ACOUSTIC_PIANO: PrimaryStem.KEYBOARDS,
+    SubStem.ELECTRIC_PIANO: PrimaryStem.KEYBOARDS,
+    # SubStem.MELLOTRONS: PrimaryStem.KEYBOARDS,
+    SubStem.ORGAN: PrimaryStem.KEYBOARDS,
 
-    # SUB.STRINGS: PRIMARY.ORCHESTRA,
-    # SUB.BRASS: PRIMARY.ORCHESTRA,
-    SUB.WOODWINDS: PRIMARY.ORCHESTRA,
+    # SubStem.STRINGS: PrimaryStem.ORCHESTRA,
+    # SubStem.BRASS: PrimaryStem.ORCHESTRA,
+    SubStem.WOODWINDS: PrimaryStem.ORCHESTRA,
 
-    SUB.SYNTHESIZERS: PRIMARY.SYNTHESIZERS,
+    SubStem.SYNTHESIZERS: PrimaryStem.SYNTHESIZERS,
 
-    SUB.BASS: PRIMARY.BASS,
+    SubStem.BASS: PrimaryStem.BASS,
 
-    # SUB.MISC: PRIMARY.MISC,
+    # SubStem.MISC: PrimaryStem.MISC,
 
-    # SUB.MISC_ROOM: PRIMARY.MISC_ROOM,
+    # SubStem.MISC_ROOM: PrimaryStem.MISC_ROOM,
 }
