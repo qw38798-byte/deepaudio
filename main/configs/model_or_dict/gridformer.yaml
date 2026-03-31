@@ -1,9 +1,0 @@
-# configs/model/build_model.yaml
-_target_: deepaudio.model.gridformer.GridFormer.from_kwargs
-num_embeddings: 5
-group_splits: [64, 4]
-use_prompt: true
-num_deep_embeddings: 8192
-expansion_rate: 4
-chunk_sizes: [4,]
-use_mhc: true

@@ -4,6 +4,12 @@ from setuptools import find_packages, setup
 
 
 ROOT = Path(__file__).parent.resolve()
+PLATFORM_DEPENDENCY_MARKERS = {
+    "triton": "platform_system == 'Linux'",
+    "flash-linear-attention": "platform_system == 'Linux'",
+    "onnx": "platform_system == 'Linux'",
+    "onnxruntime": "platform_system == 'Linux'",
+}
 
 
 def read_requirements() -> list[str]:
@@ -17,19 +23,18 @@ def read_requirements() -> list[str]:
     return requirements
 
 
-def build_package_mapping() -> tuple[list[str], dict[str, str]]:
-    discovered_packages = find_packages(where=".")
-    packages = ["deepaudio"]
-    package_dir = {"deepaudio": "."}
-
-    for package_name in discovered_packages:
-        packages.append(f"deepaudio.{package_name}")
-        package_dir[f"deepaudio.{package_name}"] = package_name.replace(".", "/")
-
-    return packages, package_dir
-
-
-packages, package_dir = build_package_mapping()
+def build_requirements() -> tuple[list[str], dict[str, list[str]]]:
+    requirements = read_requirements()
+    install_requires = []
+    for requirement in requirements:
+        marker = PLATFORM_DEPENDENCY_MARKERS.get(requirement)
+        if marker is not None:
+            install_requires.append(f"{requirement}; {marker}")
+        else:
+            install_requires.append(requirement)
+    extras_require: dict[str, list[str]] = {}
+    return install_requires, extras_require
+install_requires, extras_require = build_requirements()
 
 
 setup(
@@ -38,12 +43,13 @@ setup(
     description="A modular deep audio research framework built on PyTorch, Lightning, and Hydra",
     long_description=(ROOT / "README.md").read_text(encoding="utf-8"),
     long_description_content_type="text/markdown",
-    packages=packages,
-    package_dir=package_dir,
+    packages=find_packages(where="src"),
+    package_dir={"": "src"},
     include_package_data=True,
     package_data={
         "": ["*.md", "*.txt", "*.yaml", "*.yml", "*.json", "*.ipynb", "*.sh"],
     },
-    install_requires=read_requirements(),
+    install_requires=install_requires,
+    extras_require=extras_require,
     python_requires=">=3.10",
 )

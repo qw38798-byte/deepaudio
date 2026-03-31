@@ -10,7 +10,8 @@ class SchedulerConfig(Protocol):
         self,
         optimizer: torch.optim.Optimizer,
         *,
-        total_iters: int | None = None
+        total_iters: int | None = None,
+        last_epoch: int = -1,
     ) -> torch.optim.lr_scheduler.LRScheduler:
         ...
 

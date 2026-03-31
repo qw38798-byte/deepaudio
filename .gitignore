@@ -16,12 +16,14 @@ tutorial
 local_env.sh
 .env
 .env.*
-
-
+*.pem
 
 # Editor
 .vscode/
 .gitignore
+
+# Private environs
+bubble
 
 # Ignore names that start with a single underscore (not double underscore),
 # e.g. `_pretrained`, `_tmp_file`

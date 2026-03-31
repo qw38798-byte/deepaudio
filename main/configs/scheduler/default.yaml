@@ -1,0 +1,11 @@
+name: sequential
+milestones: [1000]
+items:
+  - name: warmup
+    kwargs:
+      start_factor: 0.1
+      end_factor: 1.0
+  - name: cosine
+    kwargs:
+      T_max: 10000
+      eta_min: 0.01

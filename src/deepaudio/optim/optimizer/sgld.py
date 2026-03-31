@@ -1,3 +1,7 @@
+from typing import cast, Optional
+from math import sqrt
+from dataclasses import dataclass
+
 import torch
 from torch import Tensor
 from torch.optim.optimizer import (
@@ -6,12 +10,10 @@ from torch.optim.optimizer import (
     Optimizer
 )
 
-from typing import cast, Optional
-from math import sqrt
-
 from deepaudio.protocol.optim import OptimizerType
-from .registry import OptimizerRegistry
 
+from .abc import OptimizerConfig
+from .registry import OptimizerConfigRegistry
 
 
 def _get_scalar_dtype(is_fused=None):
@@ -135,7 +137,6 @@ def _multi_tensor_sgld(
             )
 
 
-@OptimizerRegistry.register(OptimizerType.SGLD)
 class SGLD(torch.optim.Optimizer):
     """ Stochastic Gradient Langevin Dynamics
     """
@@ -321,4 +322,16 @@ def sgld(
         diagonal_bias=diagonal_bias,
         warmup=warmup,
     )
+
+
+@OptimizerConfigRegistry.register(OptimizerType.SGLD)
+@dataclass
+class SGLDConfig(OptimizerConfig):
+    lr: float = 1e-4
+    momentum: float = 0.95
+    data_size: int = 1
+    weight_decay: float = 0
+    maximize: bool = False
+    warmup: int = 25
+    diagonal_bias: float = 1e-8
 # EOF

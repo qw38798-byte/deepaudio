@@ -3,11 +3,10 @@ from typing import Optional
 from torch import nn
 from einops import rearrange
 
-from deepaudio.protocol.model.codec import Codec
+from deepaudio.protocol.model import Codec, ModelName
 
 from .module import Encoder, Quantizer, Decoder, Config
 from ..utils import ModelRegistry
-from ..types import ModelName
 
 
 @ModelRegistry.register(ModelName.DYNACODEC)

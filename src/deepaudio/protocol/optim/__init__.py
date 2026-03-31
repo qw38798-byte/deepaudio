@@ -1,2 +1,2 @@
-from .optimizer import Optimizer, OptimizerType
+from .optimizer import Optimizer, OptimizerConfig, OptimizerType
 from .scheduler import SchedulerConfig, SchedulerType

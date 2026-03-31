@@ -1,0 +1,4 @@
+accelerator: auto
+devices: 1
+precision: bf16-mixed
+accumulate_grad_batches: 1

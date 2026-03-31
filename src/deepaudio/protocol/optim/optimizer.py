@@ -1,3 +1,5 @@
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import Protocol
 from enum import StrEnum, auto
 
@@ -9,7 +11,13 @@ class Optimizer(Protocol):
         ...
 
 
+@dataclass
+class OptimizerConfig(ABC):
+
+    @abstractmethod
+    def create(self, params, **kwargs) -> Optimizer:
+        ...
+
+
 class OptimizerType(StrEnum):
-    ADAM = auto()
-    ADAMW = auto()
     SGLD = auto()

@@ -1,5 +1,0 @@
-# configs/model/build_model.yaml
-model_type: dynacodec
-config:
-    _target_: deepaudio.model.dynacodec.Config
-

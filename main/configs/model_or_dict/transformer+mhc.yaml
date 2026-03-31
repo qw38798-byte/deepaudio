@@ -1,8 +1,0 @@
-model_type: transformer
-config:
-    _target_: deepaudio.model.transformer.Config.from_kwargs
-    encoder_is_causal: false
-    expansion_rate: 4
-    use_mhc: true
-
-

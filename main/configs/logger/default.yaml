@@ -1,0 +1,4 @@
+_target_: lightning.pytorch.loggers.TensorBoardLogger
+save_dir: ${oc.env:DEEPAUDIO_WORKSPACE,./workspace}
+name: default_project
+version: default_run

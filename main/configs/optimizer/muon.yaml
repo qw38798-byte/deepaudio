@@ -1,4 +1,0 @@
-_target_: deepaudio.pl_module.utils.OptimizerConfig
-name: MUON
-optimizer_kwargs:
-    lr: 1e-4

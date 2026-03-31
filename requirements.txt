@@ -1,18 +1,31 @@
-# torch
-# torchcodec
-# flash_attn
 hydra-core
 lightning
+
+# plotter
 matplotlib
 seaborn
-triton
-transformers
-descript-audio-codec
-flash-linear-attention
-modelscope
-wandb
 plotly
-flow_matching
-lmdb
+
+# logger
+wandb
+
+# Codec
+descript-audio-codec
+
+# CUDA
+triton
+flash-linear-attention
+
+# NPU
 onnx
 onnxruntime
+
+# 3rd
+transformers
+modelscope
+
+# framework
+flow_matching
+
+# data preprocess
+lmdb

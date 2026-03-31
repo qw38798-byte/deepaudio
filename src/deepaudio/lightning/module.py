@@ -3,8 +3,10 @@ import warnings
 from torch import Tensor
 from lightning import pytorch as pl
 
-from deepaudio.protocol.optim import OptimizerType, SchedulerType
+from deepaudio.protocol.optim import OptimizerConfig, SchedulerConfig, OptimizerType, SchedulerType
 from deepaudio.protocol.lightning import CallbackType
+from deepaudio.optim.optimizer import OptimizerConfigRegistry
+from deepaudio.optim.scheduler import SchedulerConfigRegistry, SequentialSchedulerConfig
 
 from .mixin import CallbackMixin, OptimMixin, LogMixin
 
@@ -23,12 +25,8 @@ class LightningModule(
             CallbackType.LEARNING_RATE_MONITOR,
             CallbackType.SUMMARY,
         ),
-        optimizer_type: OptimizerType = OptimizerType.ADAM,
-        scheduler_types: tuple[SchedulerType, ...] = (
-            SchedulerType.WARMUP,
-            SchedulerType.COSINE,
-        ),
-        scheduler_milestones: tuple[int, ...] | None = (1_000,),
+        optimizer_config: OptimizerConfig | None = None,
+        scheduler_config: SchedulerConfig | None = None,
     ):
         """
         Initialize the BaseLightningModule.
@@ -36,21 +34,27 @@ class LightningModule(
         Args:
             tiny_overfit: If True, will only use a tiny fraction of the training set.
             callback_types: A tuple of CallbackType specifying the callbacks to be used.
-            optimizer_type: An OptimizerType specifying the optimizer to be used.
-            scheduler_types: A tuple of SchedulerType specifying the schedulers to be used.
-            scheduler_milestones: A tuple of int specifying the milestones for the schedulers. If None, will not use milestones.
+            optimizer_config: Optimizer configuration object.
+            scheduler_config: Scheduler configuration object.
 
         """
         super().__init__()
 
-        if scheduler_milestones is not None:
-            assert len(scheduler_milestones) == len(scheduler_types) - 1
+        if optimizer_config is None:
+            optimizer_config = OptimizerConfigRegistry.get(OptimizerType.ADAM)(lr=1e-4)
+        if scheduler_config is None:
+            scheduler_config = SequentialSchedulerConfig(
+                scheduler_configs=(
+                    SchedulerConfigRegistry.get(SchedulerType.WARMUP)(),
+                    SchedulerConfigRegistry.get(SchedulerType.COSINE)(),
+                ),
+                milestones=(1_000,),
+            )
 
         self.tiny_overfit = tiny_overfit
         self.callback_types = callback_types
-        self.optimizer_type = optimizer_type
-        self.scheduler_types = scheduler_types
-        self.scheduler_milestones = scheduler_milestones
+        self.optimizer_config = optimizer_config
+        self.scheduler_config = scheduler_config
 
         self._tiny_overfit_batch = None
 

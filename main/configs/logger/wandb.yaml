@@ -1,2 +1,0 @@
-_target_: lightning.pytorch.loggers.WandbLogger
-entity: yinzhu269-fudan-university

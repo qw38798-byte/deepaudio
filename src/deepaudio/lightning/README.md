@@ -176,14 +176,11 @@ callback 的实现层基础设施。
 - `callback_types`
   需要启用的 callback 类型列表
 
-- `optimizer_type`
-  当前 module 使用的 optimizer 类型
+- `optimizer_config`
+  当前 module 使用的优化器配置对象
 
-- `scheduler_types`
-  当前 module 使用的 scheduler 类型序列
-
-- `scheduler_milestones`
-  顺序调度器之间的切换边界
+- `scheduler_config`
+  当前 module 使用的调度器配置对象；如果需要顺序调度，则由组合 config 自己持有内部 scheduler 与 milestones
 
 - `model_or_dict`
   已实例化模型，或用于实例化模型的配置字典
@@ -221,7 +218,7 @@ callback 的实现层基础设施。
    通过 `LightningModuleAdapter` 把 `model_or_dict` 接进来
 
 3. `mixin/optim.py`
-   根据 `optimizer_type` 和 `scheduler_types` 创建优化器与调度器
+   根据 `optimizer_config` 和 `scheduler_config` 创建优化器与调度器
 
 4. `mixin/callback.py`
    根据 `callback_types` 创建 callback config，并在 `configure_callbacks()` 中实例化 callback

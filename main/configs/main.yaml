@@ -1,16 +1,13 @@
 defaults:
-    - logger: tensorboard
-    - _self_
+  - environment: default
+  - trainer: default
+  - logger: default
+  - optimizer: default
+  - scheduler: default
+  - data_module: default
+  - model: default
+  - task: default
+  - _self_
 
-experiment:
-    workspace: /mnt/pami202/zhuyin/new_workspace
-    seed: 4396
-
-environment:
-    cuda_visible_devices: 0
-    torch_matmul_precision: medium
-
-trainer:
-    precision: bf16-mixed
-    accumulate_grad_batches: 1
-# EOF
+fit:
+  ckpt_path: null
