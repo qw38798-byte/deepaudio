@@ -5,6 +5,7 @@ hydra-core
 lightning
 matplotlib
 seaborn
+triton
 transformers
 descript-audio-codec
 flash-linear-attention

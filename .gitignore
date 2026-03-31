@@ -13,6 +13,9 @@ env/
 # Personal
 notebook/
 tutorial
+local_env.sh
+.env
+.env.*
 
 
 
@@ -28,3 +31,9 @@ tutorial
 # Large local assets
 datasets/a2b/assets/binaural.wav
 zoo/demucs/checkpoint/htdemucs_6s.onnx
+src/deepaudio/zoo/htdemucs/checkpoint/htdemucs_6s.onnx
+src/deepaudio/data_module/meta/assets/*.wav
+src/deepaudio/data_module/meta/assets/show.ipynb
+src/deepaudio/datasets/urban/examples/*.wav
+src/deepaudio/datasets/jamendo/raw_30s.tsv
+src/deepaudio/utils/helper/test.ipynb

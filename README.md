@@ -59,9 +59,18 @@ deepaudio/
 └── tutorial/        # 测试/验证型 notebook
 ```
 
-## 运行方式（自用）
+## 运行方式
 
-依赖安装：
+首次使用：
+
+```bash
+cp env.example.sh local_env.sh
+# 修改 local_env.sh 中的本地路径
+source local_env.sh
+pip install -e .
+```
+
+如果你更习惯先装依赖，也可以继续用：
 
 ```bash
 pip install -r requirements.txt
@@ -76,6 +85,48 @@ python train.py +data_module=bmd+aug +model_or_dict=dynacodec_small +optimizer=a
 
 更多实验组合见：
 `main/scripts/*.sh`
+
+## 团队协作流程
+
+新人首次拉仓库：
+
+```bash
+git clone <repo-url>
+cd deepaudio
+cp env.example.sh local_env.sh
+# 修改 local_env.sh 中的本地路径
+source local_env.sh
+pip install -e .
+```
+
+日常 pull：
+
+```bash
+git pull
+source local_env.sh
+pip install -e .
+```
+
+补充说明：
+
+- 如果 [env.example.sh](/Users/zhuyin/Desktop/Project/deepaudio/env.example.sh) 有更新，需要手动把新增变量同步到本地的 `local_env.sh`
+- `local_env.sh`、`.env`、数据集路径、checkpoint 路径都不应提交到 Git
+- 如果代码新增了环境变量，必须同步更新 [env.example.sh](/Users/zhuyin/Desktop/Project/deepaudio/env.example.sh)
+
+日常 push：
+
+```bash
+git checkout -b <feature-branch>
+# 开发和测试
+git add .
+git commit -m "your message"
+git push
+```
+
+提交前请确认：
+
+- 没有把 `local_env.sh`、`.env`、个人路径或本地数据提交进去
+- 配置改动如果依赖新环境变量，已经同步更新 [env.example.sh](/Users/zhuyin/Desktop/Project/deepaudio/env.example.sh)
 
 ## 说明
 

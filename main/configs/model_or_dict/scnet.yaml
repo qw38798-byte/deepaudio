@@ -1,0 +1,2 @@
+_target_: deepaudio.zoo.scnet.SCNet
+model_path: /mnt/pami14/zhuyin/pretrained/scnet/model_scnet_ep_54_sdr_9.8051.ckpt

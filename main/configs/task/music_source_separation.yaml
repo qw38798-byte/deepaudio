@@ -1,0 +1,5 @@
+_target_: deepaudio.task.music_source_separation.MusicSourceSeparation
+name: default_name
+workspace: ${experiment.workspace}
+loss_preset: dynasep
+enable_compile: true

@@ -1,0 +1,19 @@
+_target_: deepaudio.model.dynasep.DynaSep.from_kwargs
+num_channels: 2
+sample_rate: 44100
+sources: [vocals, drums, bass, other]
+base_channels: 64
+block_channels: [128, 128, 256, 256, 512, 512]
+strides: [2, 2, 2, 4, 4, 4]
+experts_per_block: [4, 4, 4, 4, 4, 4]
+router_pool_size: 2048
+use_dynamic_conv: false
+pre_norm: true
+input_format: complex_spectrum
+output_format: complex_spectrum
+n_fft: 2048
+hop_length: 512
+win_length: 2048
+center: true
+normalized: true
+pad_mode: reflect

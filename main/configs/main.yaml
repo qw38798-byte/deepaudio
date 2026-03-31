@@ -3,7 +3,7 @@ defaults:
     - _self_
 
 experiment:
-    workspace: /mnt/pami201/zhuyin/new_workspace
+    workspace: /mnt/pami202/zhuyin/new_workspace
     seed: 4396
 
 environment:

@@ -1,10 +1,8 @@
 #! /bin/bash
-CUDA_VISIBLE_DEVICES=1 python ../train.py \
-    +data_module=bmd+aug \
-    +data_module.dataset.steps_per_epoch=500000 \
-    +model=dynacodec_small \
+CUDA_VISIBLE_DEVICES=1 HYDRA_FULL_ERROR=1 python ../train.py \
+    +data_module=music_source_separation \
+    +model_or_dict=dynasep/temporal/baseline \
     +optimizer=adam_small_lr \
-    +task=codec \
-    task.name=dynacodec_small \
-    task.enable_compile=true \
-    +task.checkpoint_path=/mnt/pami201/zhuyin/new_workspace/codec/dynacodec_small.ckpt
+    +task=music_source_separation \
+    task.name=dynasep_temporal_baseline \
+    task.enable_compile=false \

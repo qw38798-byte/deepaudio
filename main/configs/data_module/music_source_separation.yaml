@@ -1,0 +1,28 @@
+_target_: deepaudio.data_module.FlexibleDataModule
+
+train_dataset:
+    _target_: deepaudio.datasets.musdb_hq.MUSDB_HQ
+    subset: train
+    split:
+    sources: [bass, drums, other, vocals]
+    num_channels: 2
+    duration: 4.
+    sample_rate: 44100
+
+val_dataset:
+    _target_: deepaudio.datasets.musdb_hq.MUSDB_HQ
+    subset: train
+    split: valid
+    sources: [bass, drums, other, vocals]
+    num_channels: 2
+    duration: 4.
+    sample_rate: 44100
+
+dataloader_config:
+    batch_size: 1
+    num_workers: 8
+    collate_fn:
+        _target_: deepaudio.datasets.utils.collate_fn.task.TaskAwareCollateFn
+        task_type:
+            _target_: deepaudio.protocol.dataset.TaskType
+            _args_: [music_source_separation]
