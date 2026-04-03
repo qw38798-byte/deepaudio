@@ -12,6 +12,7 @@ from deepaudio.data_module.abc import BaseDataModule
 from deepaudio.optim.optimizer import OptimizerConfigRegistry
 from deepaudio.optim.scheduler import SchedulerConfigRegistry, SequentialSchedulerConfig
 from deepaudio.protocol.optim import OptimizerType, SchedulerType
+from deepaudio.protocol.lightning import CallbackType
 
 
 def _to_object(cfg: Any) -> Any:
@@ -101,7 +102,20 @@ def instantiate_lightning_module(
         optimizer_config=optimizer_config,
         scheduler_config=scheduler_config,
     )
-    return target_cls(**target_kwargs)
+    lightning_module = target_cls(**target_kwargs)
+
+    experiment_cfg = cfg.get("experiment", {})
+    workspace = experiment_cfg.get("workspace")
+    run_name = experiment_cfg.get("name")
+    if workspace is not None and run_name is not None and hasattr(lightning_module, "update_callback_kwargs"):
+        lightning_module.update_callback_kwargs(
+            CallbackType.CHECKPOINT,
+            workspace=workspace,
+            subdir=run_name,
+            run_name=run_name,
+        )
+
+    return lightning_module
 
 
 def instantiate_data_module(cfg: DictConfig) -> BaseDataModule:
