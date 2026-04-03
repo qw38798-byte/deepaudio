@@ -40,3 +40,7 @@ src/deepaudio/data_module/meta/assets/show.ipynb
 src/deepaudio/datasets/urban/examples/*.wav
 src/deepaudio/datasets/jamendo/raw_30s.tsv
 src/deepaudio/utils/helper/test.ipynb
+
+# Local notebook/session state
+.ipython/
+.jupyter_config/
