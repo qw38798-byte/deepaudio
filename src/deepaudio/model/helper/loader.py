@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from typing import Any
 
-import onnxruntime as ort
 import torch
 from torch import nn
 
@@ -153,6 +152,14 @@ class ModelLoader:
 
     @staticmethod
     def load_onnx_session(model_path: str, device: str = "cpu"):
+        try:
+            import onnxruntime as ort
+        except ModuleNotFoundError as exc:
+            raise ModuleNotFoundError(
+                "onnxruntime is required only for ONNX inference. "
+                "Install it before calling `load_onnx_session`."
+            ) from exc
+
         session_options = ort.SessionOptions()
         session_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
 

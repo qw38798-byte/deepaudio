@@ -56,8 +56,8 @@ class OptimMixin:
         if scheduler is not None:
             config_dict["lr_scheduler"] = {
                 "scheduler": scheduler,
-                "interval": 1,
-                "frequency": "step",
+                "interval": "step",
+                "frequency": 1,
                 "name": name
             }
         return config_dict
