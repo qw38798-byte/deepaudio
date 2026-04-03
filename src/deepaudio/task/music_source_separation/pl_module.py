@@ -5,7 +5,7 @@ from torch import Tensor
 
 from deepaudio.lightning import LightningModuleAdapter
 from deepaudio.utils.helper import AudioHelper
-from deepaudio.loss.task.codec import CodecLoss, PresetType
+from deepaudio.loss.task.music_source_separation import MSSLoss, Preset
 from deepaudio.evaluator.separator import SeparatorEvaluator
 from deepaudio.plotter import MOEPlotter
 
@@ -18,14 +18,14 @@ class MusicSourceSeparation(LightningModuleAdapter):
     loss_fn: MultipleLoss
     def __init__(
         self,
-        loss_preset: PresetType = PresetType.DYNASEP,
+        loss_preset: Preset = Preset.L1_WAV_L1_SP,
         model_or_dict: Separator = None,
         **lightning_module_kwargs
     ):
         super().__init__(model=model_or_dict, **lightning_module_kwargs)
 
         self.audio_helper = AudioHelper()
-        self.loss_fn = CodecLoss.from_preset(loss_preset)
+        self.loss_fn = MSSLoss.from_preset(loss_preset)
         self.evaluator = SeparatorEvaluator(verbose=False)
         self._val_metric_accumulator = defaultdict(list)
 

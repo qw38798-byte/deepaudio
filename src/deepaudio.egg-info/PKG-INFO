@@ -13,10 +13,10 @@ Requires-Dist: wandb
 Requires-Dist: descript-audio-codec
 Requires-Dist: triton; platform_system == "Linux"
 Requires-Dist: flash-linear-attention; platform_system == "Linux"
-Requires-Dist: onnx; platform_system == "Linux"
-Requires-Dist: onnxruntime; platform_system == "Linux"
 Requires-Dist: transformers
 Requires-Dist: modelscope
+Requires-Dist: alias_free_torch
+Requires-Dist: k_diffusion
 Requires-Dist: flow_matching
 Requires-Dist: lmdb
 Dynamic: description
@@ -91,6 +91,20 @@ pip install -e .
 pip install -r requirements.txt
 pip install -e .
 ```
+
+如果你需要 `onnx` / `onnxruntime` 相关能力，建议单独用 conda 安装，而不是交给 `pip`：
+
+```bash
+conda install -c conda-forge onnx onnxruntime
+```
+
+也就是说，基础安装流程仍然是：
+
+```bash
+pip install -e .
+```
+
+只有在你确实需要 `onnx` 推理或导出相关功能时，再额外执行上面的 conda 安装。
 
 一个典型的训练入口在 `main/` 下：
 

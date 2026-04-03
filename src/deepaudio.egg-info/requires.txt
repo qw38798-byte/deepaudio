@@ -7,11 +7,11 @@ wandb
 descript-audio-codec
 transformers
 modelscope
+alias_free_torch
+k_diffusion
 flow_matching
 lmdb
 
 [:platform_system == "Linux"]
 triton
 flash-linear-attention
-onnx
-onnxruntime

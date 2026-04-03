@@ -1,0 +1,17 @@
+- data_module=musdb_hq
+- model=clasp/baseline
+- task=music_source_separation
+- experiment.name=clasp_baseline_smoke
+- experiment.workspace=/tmp/deepaudio_mss_smoke
+- task.loss_preset=dynasep
+- task.enable_compile=false
+- data_module.dataloader_config.batch_size=1
+- data_module.dataloader_config.num_workers=0
+- data_module.train_dataset.duration=10.
+- data_module.val_dataset.duration=10.
+- logger=tensorboard
+- +trainer.limit_train_batches=1
+- +trainer.limit_val_batches=1
+- +trainer.num_sanity_val_steps=0
+- +trainer.max_steps=1
+- +trainer.log_every_n_steps=1
