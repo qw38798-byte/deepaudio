@@ -1,8 +1,16 @@
 try:
     import torchcodec
     _USE_TORCHCODEC = True
-except ImportError:
+except Exception:
+    torchcodec = None
     _USE_TORCHCODEC = False
+
+try:
+    import soundfile as sf
+    _USE_SOUNDFILE = True
+except ImportError:
+    sf = None
+    _USE_SOUNDFILE = False
 
 import torchaudio
 
@@ -62,14 +70,24 @@ def save(
     ta_kwargs.pop("channels_first", None)
     ta_kwargs.pop("backend", None)
 
-    torchaudio.save(
-        str(file_path),
-        waveform,
-        int(sample_rate),
-        channels_first=True,
-        backend=backend,
-        **ta_kwargs,
-    )
+    try:
+        torchaudio.save(
+            str(file_path),
+            waveform,
+            int(sample_rate),
+            channels_first=True,
+            backend=backend,
+            **ta_kwargs,
+        )
+    except Exception as e:
+        if not _USE_SOUNDFILE:
+            raise
+        warnings.warn(f"torchaudio save failed, fallback to soundfile: {e}")
+        sf.write(
+            str(file_path),
+            waveform.transpose(0, 1).numpy(),
+            int(sample_rate),
+        )
 
 
 def load(
@@ -127,21 +145,19 @@ def load(
             waveform = _ensure_channels_first(samples, source_num_channels)
         except Exception as e:
             warnings.warn(f"torchcodec load failed, fallback to torchaudio: {e}")
-            waveform, sample_rate = torchaudio.load(
-                str(uri),
+            waveform, sample_rate = _load_with_torchaudio(
+                uri,
                 frame_offset=frame_offset,
                 num_frames=num_frames,
                 normalize=normalize,
-                channels_first=True,
                 backend=backend,
             )
     else:
-        waveform, sample_rate = torchaudio.load(
-            str(uri),
+        waveform, sample_rate = _load_with_torchaudio(
+            uri,
             frame_offset=frame_offset,
             num_frames=num_frames,
             normalize=normalize,
-            channels_first=True,
             backend=backend,
         )
 
@@ -169,3 +185,45 @@ def _ensure_channels_first(waveform: Tensor, num_channels_hint: int = 0):
     if waveform.size(1) <= 8 and waveform.size(0) > waveform.size(1):
         return waveform.transpose(0, 1)
     return waveform
+
+
+def _load_with_torchaudio(
+    uri: Path | str,
+    *,
+    frame_offset: int,
+    num_frames: int,
+    normalize: bool,
+    backend: Optional[str],
+):
+    try:
+        return torchaudio.load(
+            str(uri),
+            frame_offset=frame_offset,
+            num_frames=num_frames,
+            normalize=normalize,
+            channels_first=True,
+            backend=backend,
+        )
+    except Exception as e:
+        if not _USE_SOUNDFILE:
+            raise
+        warnings.warn(f"torchaudio load failed, fallback to soundfile: {e}")
+        return _load_with_soundfile(uri, frame_offset=frame_offset, num_frames=num_frames)
+
+
+def _load_with_soundfile(
+    uri: Path | str,
+    *,
+    frame_offset: int,
+    num_frames: int,
+):
+    frames = -1 if num_frames < 0 else num_frames
+    waveform, sample_rate = sf.read(
+        str(uri),
+        start=frame_offset,
+        frames=frames,
+        dtype="float32",
+        always_2d=True,
+    )
+    waveform = Tensor(waveform).transpose(0, 1)
+    return waveform, int(sample_rate)

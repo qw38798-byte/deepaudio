@@ -57,7 +57,7 @@ def instantiate_optimizer_config(cfg: DictConfig):
 
 def instantiate_scheduler_config(cfg: DictConfig):
     if "_target_" in cfg:
-        return instantiate(cfg)
+        return instantiate(cfg, _convert_="object")
 
     scheduler_name = str(cfg.name).lower()
     if scheduler_name == "sequential":

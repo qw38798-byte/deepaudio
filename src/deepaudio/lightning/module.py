@@ -58,6 +58,7 @@ class LightningModule(
         self.optimizer_config = optimizer_config
         self.scheduler_config = scheduler_config
 
+        self._callback_kwargs = None
         self._tiny_overfit_batch = None
 
     def configure_optimizers(self):
