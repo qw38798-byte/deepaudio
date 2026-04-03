@@ -16,7 +16,7 @@ env/
 # Personal
 notebook/
 tutorial
-local_env.sh
+local_env*.sh
 .env
 .env.*
 *.pem
