@@ -29,6 +29,9 @@ class LightningModuleAdapter(LightningModule):
         self.enable_compile = enable_compile
         self._compiled = False
 
+    def forward(self, *args, **kwargs):
+        return self.model(*args, **kwargs)
+
     def configure_model(self):
         if self.enable_compile and not self._compiled:
             self.model = torch.compile(self.model)

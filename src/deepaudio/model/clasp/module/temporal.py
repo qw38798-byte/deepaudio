@@ -10,6 +10,11 @@ from deepaudio.module.block import (
 )
 
 
+def _zero_init_module(module: nn.Module) -> None:
+    for param in module.parameters():
+        nn.init.zeros_(param)
+
+
 class TemporalPath(nn.Module):
     def __init__(
         self,
@@ -37,6 +42,17 @@ class TemporalPath(nn.Module):
         layers = []
 
         for _ in range(num_layers):
+            residual_out = DepthwiseSeparableConv1d(
+                in_channels=hidden_size,
+                out_channels=channels,
+                kernel_size=kernel_size,
+                padding=(kernel_size - 1) // 2,
+                norm_type=norm_type,
+                act_type=act_type,
+                causal=causal,
+            )
+            _zero_init_module(residual_out.pointwise)
+
             layers.append(nn.Sequential(
                 Norm(norm_type, channels),
                 DepthwiseSeparableConv1d(
@@ -49,15 +65,7 @@ class TemporalPath(nn.Module):
                     causal=causal,
                 ),
                 nn.GLU(dim=1),
-                DepthwiseSeparableConv1d(
-                    in_channels=hidden_size,
-                    out_channels=channels,
-                    kernel_size=kernel_size,
-                    padding=(kernel_size - 1) // 2,
-                    norm_type=norm_type,
-                    act_type=act_type,
-                    causal=causal
-                ),
+                residual_out,
                 self._create_residual_attention()
             ))
 

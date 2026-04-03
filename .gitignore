@@ -4,6 +4,9 @@
 # Python cache
 __pycache__/
 *.py[cod]
+.ipython
+.jupter_config
+.jupyter_*
 
 # Virtual envs
 .venv/
@@ -17,6 +20,7 @@ local_env.sh
 .env
 .env.*
 *.pem
+ideas
 
 # Editor
 .vscode/

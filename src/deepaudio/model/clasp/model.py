@@ -294,7 +294,7 @@ class CLASP(nn.Module):
         *,
         num_channels: int = 2,
         base_channels: int = 64,
-        hidden_channels: tuple[int, ...] = (128, 256, 512, 1024),
+        hidden_channels: tuple[int, ...] = (64, 128, 256, 512),
         ratios: tuple[float, ...] = (0.4, 0.3, 0.2, 0.1),
         strides: tuple[int, ...] = (1, 2, 4, 8),
         num_experts_per_section: tuple[int, ...] | int = 4,
