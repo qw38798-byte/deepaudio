@@ -49,6 +49,25 @@ pip install -e .
 
 首次使用推荐按下面的步骤：
 
+下载anaconda/miniconda或者其他虚拟环境管理包。
+
+创建虚拟环境，建议使用python3.12:
+```
+conda create -n py312 python=3.12 -c conda-forge
+```
+
+根据显卡和cuda版本安装torch:
+```
+pip3 install torch torchvision
+```
+
+安装torchcodec:
+```
+conda install "ffmpeg"
+pip install torchcodec
+```
+
+安装依赖和配置系统变量:
 ```bash
 git clone <repo-url>
 cd deepaudio

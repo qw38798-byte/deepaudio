@@ -17,6 +17,7 @@ local_env.sh
 .env
 .env.*
 *.pem
+ideas
 
 # Editor
 .vscode/
