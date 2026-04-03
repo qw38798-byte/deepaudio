@@ -4,7 +4,7 @@ from torch import Tensor
 from torchaudio.datasets import MUSDB_HQ
 from tqdm import tqdm
 
-from deepaudio.datasets.types import DatasetName
+from deepaudio.protocol.dataset import DatasetName
 from deepaudio.environ import MUSDBHQ_DATASET_DIR
 from deepaudio.wrapper import utils
 
@@ -47,6 +47,7 @@ def eval_musdbhq(
         for i, label in enumerate(source_list):
             raw: Tensor = sources[i]
             # num_channels, num_frames
+            raw = self.preprocess_waveform(raw, sr)
 
             fake = self.reconstruct(
                 raw,
@@ -61,7 +62,7 @@ def eval_musdbhq(
                         f"{name}/{label}_rec": fake,
                     },
                     save_dir=save_dir,
-                    sample_rate=sr
+                    sample_rate=self.sample_rate
                 )
                 num_saves -= 1
 

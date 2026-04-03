@@ -1,12 +1,8 @@
-from typing import TYPE_CHECKING
-
 from torch import Tensor
 
 from deepaudio.utils.io import IOHandler
+from deepaudio.protocol.model import Separator
 from deepaudio.evaluator.separator import SeparatorEvaluator
-
-if TYPE_CHECKING:
-    from deepaudio.protocol.model import Separator
 
 from ..utils.ola import overlap_add
 from ..abc import WrapperABC

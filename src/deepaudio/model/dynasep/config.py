@@ -1,13 +1,7 @@
 from dataclasses import dataclass, field
-from enum import StrEnum, auto
 
 from deepaudio.protocol.model.spectral import Config as SpectralConfig
-
-
-class SkipConnection(StrEnum):
-    NONE = auto()
-    ADD = auto()
-    CONCAT = auto()
+from deepaudio.module.mixin import SkipMode
 
 
 @dataclass
@@ -19,7 +13,7 @@ class BackboneConfig:
     router_pool_size: int | None = 2048
     use_dynamic_conv: bool = True
     pre_norm: bool = True
-    skip_connection: SkipConnection = SkipConnection.CONCAT
+    skip_mode: SkipMode = SkipMode.CONCAT
 
     def __post_init__(self) -> None:
         _validate_block_layout(
@@ -30,7 +24,7 @@ class BackboneConfig:
 
     @property
     def use_shortcut(self) -> bool:
-        return self.skip_connection != SkipConnection.NONE
+        return self.skip_mode != SkipMode.NONE
 
 
 @dataclass

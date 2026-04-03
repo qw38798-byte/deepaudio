@@ -12,7 +12,8 @@ from deepaudio.module.dynamic_conv import (
     DynamicConvTranspose2d,
 )
 
-from ..config import BackboneConfig, SkipConnection
+from ..config import BackboneConfig
+from deepaudio.module.mixin import SkipMode, SkipConnectionMixin
 
 
 def _conv_nd_params(value: int, ndim: int) -> int | tuple[int, int]:
@@ -214,7 +215,7 @@ class EncoderBlock(nn.Module):
         return x
 
 
-class DecoderBlock(nn.Module):
+class DecoderBlock(SkipConnectionMixin, nn.Module):
     def __init__(
         self,
         in_channels: int,
@@ -224,7 +225,7 @@ class DecoderBlock(nn.Module):
         num_experts: int,
         *,
         pool_size: int | None = None,
-        skip_connection: SkipConnection = SkipConnection.NONE,
+        skip_mode: SkipMode = SkipMode.NONE,
         use_dynamic_conv: bool = True,
         ndim: int = 1,
         norm_type: NormType = NormType.GROUP,
@@ -234,8 +235,8 @@ class DecoderBlock(nn.Module):
         ops = BlockOps(ndim)
 
         self.ndim = ndim
-        self.skip_connection = skip_connection
-        fusion_channels = out_channels * 2 if skip_connection == SkipConnection.CONCAT else out_channels
+        self._skip_mode = skip_mode
+        fusion_channels = self.skip_out_channels(out_channels)
         self.norm = Norm(norm_type, in_channels)
         self.act = Act(ActType.SNAKE, channels=in_channels)
         kernel = _conv_nd_params(kernel_size, ndim)
@@ -284,20 +285,11 @@ class DecoderBlock(nn.Module):
         )
         self.pre_norm = pre_norm
 
-    def _apply_skip(self, x: Tensor, buffer: Tensor | None) -> Tensor:
-        if buffer is None:
-            return x
+    @property
+    def skip_mode(self) -> SkipMode:
+        return self._skip_mode
 
-        else:
-            match self.skip_connection:
-                case SkipConnection.NONE:
-                    return x
-                case SkipConnection.ADD:
-                    return x + buffer
-                case SkipConnection.CONCAT:
-                    return torch.cat([x, buffer], dim=1)
-
-    def forward(self, x: Tensor, buffer: Tensor | None = None) -> Tensor:
+    def forward(self, x: Tensor, skip_tensor: Tensor | None = None) -> Tensor:
         x = self.pre_layers(x)
 
         if self.pre_norm:
@@ -309,7 +301,7 @@ class DecoderBlock(nn.Module):
             x = self.norm(x)
             x = self.act(x)
 
-        x = self._apply_skip(x, buffer)
+        x = self.merge_skip(x, skip_tensor)
         return self.post_fusion(x)
 
 
@@ -373,11 +365,11 @@ class Encoder(nn.Module):
 
     def forward(self, x: Tensor) -> tuple[Tensor, list[Tensor], tuple[int, ...]]:
         x, original_shape = self._pad_input(x)
-        buffer_list = []
+        skip_tensors = []
         for block in self.block_list:
-            buffer_list.append(x)
+            skip_tensors.append(x)
             x = block(x)
-        return x, buffer_list, original_shape
+        return x, skip_tensors, original_shape
 
 
 class Decoder(nn.Module):
@@ -413,7 +405,7 @@ class Decoder(nn.Module):
                     stride=stride,
                     num_experts=num_experts,
                     pool_size=pool_size,
-                    skip_connection=config.skip_connection,
+                    skip_mode=config.skip_mode,
                     use_dynamic_conv=config.use_dynamic_conv,
                     pre_norm=config.pre_norm,
                     ndim=ndim,
@@ -433,15 +425,15 @@ class Decoder(nn.Module):
     def forward(
         self,
         x: Tensor,
-        buffer_list: list[Tensor] | None = None,
+        skip_tensors: list[Tensor] | None = None,
         output_shape: tuple[int, ...] | None = None,
     ) -> Tensor:
-        if buffer_list is None:
-            buffer_list = [None] * len(self.block_list)
+        if skip_tensors is None:
+            skip_tensors = [None] * len(self.block_list)
         else:
-            buffer_list = list(reversed(buffer_list))
+            skip_tensors = list(reversed(skip_tensors))
 
-        for block, buffer in zip(self.block_list, buffer_list):
-            x = block(x, buffer)
+        for block, skip_tensor in zip(self.block_list, skip_tensors):
+            x = block(x, skip_tensor)
 
         return self._trim_output(x, output_shape)

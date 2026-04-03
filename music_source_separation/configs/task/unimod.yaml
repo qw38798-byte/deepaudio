@@ -1,8 +1,0 @@
-_target_: deepaudio.task.unimod.UniMod
-name: default_name
-workspace: ${experiment.workspace}
-codec_or_dict:
-    _target_: deepaudio.model.load_model
-    name: dynacodec
-    checkpoint_path: /mnt/pami201/zhuyin/model/dynacodec/md.ckpt
-enable_compile: true

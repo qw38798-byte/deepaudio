@@ -1,0 +1,17 @@
+hydra-core
+lightning
+matplotlib
+seaborn
+plotly
+wandb
+descript-audio-codec
+transformers
+modelscope
+flow_matching
+lmdb
+
+[:platform_system == "Linux"]
+triton
+flash-linear-attention
+onnx
+onnxruntime

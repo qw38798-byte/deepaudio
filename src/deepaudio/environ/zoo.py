@@ -1,10 +1,10 @@
-from ._core import get_env_path
+from .core import get_env_path
 from .dataset import DEFAULT_PRETRAINED
 
 
-DAC_PATH = get_env_path(
-    ["DEEPAUDIO_DAC_PATH", "DAC_PATH"],
-    f"{DEFAULT_PRETRAINED}/dac/weights_44khz_8kbps_0.0.1.pth",
+DAC_DIR = get_env_path(
+    ["DAC_DIR"],
+    f"{DEFAULT_PRETRAINED}/dac",
 )
 
 
@@ -17,4 +17,10 @@ SSAST_PATH = get_env_path(
 HTDEMUCS_PATH = get_env_path(
     ["DEEPAUDIO_HTDEMUCS_PATH", "HTDEMUCS_PATH"],
     f"{DEFAULT_PRETRAINED}/htdemucs/htdemucs_6s.onnx",
+)
+
+
+DYNACODEC_DIR = get_env_path(
+    ["DEEPAUDIO_DYNACODEC_DIR", "DYNACODEC_DIR"],
+    f"{DEFAULT_PRETRAINED}/dynacodec",
 )

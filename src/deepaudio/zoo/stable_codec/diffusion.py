@@ -12,8 +12,8 @@ from .dit import DiffusionTransformer
 from .factory import create_pretransform_from_config
 from .pretransforms import Pretransform
 from .transformer import ContinuousTransformer
-from ..inference.generation import generate_diffusion_cond
-from ..inference.sampling import DistributionShift
+from .inference.generation import generate_diffusion_cond
+from .inference.sampling import DistributionShift
 
 from time import time
 
@@ -132,7 +132,7 @@ class ConditionedDiffusionModelWrapper(nn.Module):
 
         self.dist_shift = None
         if distribution_shift_options is not None:
-            self.dist_shift = DistributionShift(**distribution_shift_options)     
+            self.dist_shift = DistributionShift(**distribution_shift_options)
 
     def get_conditioning_inputs(self, conditioning_tensors: tp.Dict[str, tp.Any], negative=False):
         cross_attention_input = None
@@ -604,7 +604,7 @@ def create_diffusion_uncond_from_config(config: tp.Dict[str, tp.Any]):
         model = DiffusionAttnUnet1D(
             **diffusion_config
         )
-    
+
     elif model_type == "adp_uncond_1d":
 
         model = UNet1DUncondWrapper(
@@ -691,7 +691,7 @@ def create_diffusion_cond_from_config(config: tp.Dict[str, tp.Any]):
         wrapper_fn = ConditionedDiffusionModelWrapper
 
         extra_kwargs["diffusion_objective"] = diffusion_objective
-        
+
     return wrapper_fn(
         diffusion_model,
         conditioner,

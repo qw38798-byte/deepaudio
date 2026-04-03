@@ -6,8 +6,8 @@ from deepaudio.model.utils.spectral import SpectralTransform
 from .config import (
     BackboneConfig,
     Config,
-    SkipConnection,
 )
+from deepaudio.module.mixin import SkipMode
 from .module.spectral import Decoder as SpectralDecoder
 from .module.spectral import Encoder as SpectralEncoder
 from .module.temporal import Decoder as TemporalDecoder
@@ -115,7 +115,7 @@ class DynaSep(nn.Module):
         router_pool_size: int | None = 2048,
         use_dynamic_conv: bool = True,
         pre_norm: bool = True,
-        skip_connection: SkipConnection = SkipConnection.CONCAT,
+        skip_mode: SkipMode = SkipMode.CONCAT,
         # spectral config
         input_format: InputFormat | str | None = None,
         output_format: OutputFormat | str | None = None,
@@ -148,7 +148,7 @@ class DynaSep(nn.Module):
             router_pool_size=router_pool_size,
             use_dynamic_conv=use_dynamic_conv,
             pre_norm=pre_norm,
-            skip_connection=skip_connection,
+            skip_mode=skip_mode,
         )
 
         return cls(

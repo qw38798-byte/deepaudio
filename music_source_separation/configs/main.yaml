@@ -1,7 +1,7 @@
 defaults:
     - template
     - data_module: musdb_hq
-    - model_or_dict: dynasep/temporal/baseline
+    - model: clasp/baseline
     - task: music_source_separation
     - _self_
 # EOF

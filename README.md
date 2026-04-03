@@ -65,6 +65,20 @@ pip install -r requirements.txt
 pip install -e .
 ```
 
+如果你需要 `onnx` / `onnxruntime` 相关能力，建议单独用 conda 安装，而不是交给 `pip`：
+
+```bash
+conda install -c conda-forge onnx onnxruntime
+```
+
+也就是说，基础安装流程仍然是：
+
+```bash
+pip install -e .
+```
+
+只有在你确实需要 `onnx` 推理或导出相关功能时，再额外执行上面的 conda 安装。
+
 一个典型的训练入口在 `main/` 下：
 
 ```bash

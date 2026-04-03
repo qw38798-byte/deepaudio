@@ -8,7 +8,7 @@ from torch import nn, Tensor
 from einops import rearrange
 
 from deepaudio.protocol.model.codec import VQEncodeOutput, Codec
-from deepaudio.environ.zoo import DAC_PATH
+from deepaudio.environ.zoo import DAC_DIR
 
 from .. import ZooName, PretrainedModelRegistry
 
@@ -55,11 +55,21 @@ class DAC(nn.Module, Codec):
 
     def __init__(
         self,
-        model_path: str = DAC_PATH,
+        model_path: str,
+        sample_rate: int,
     ):
         super().__init__()
 
         self.model = dac.DAC.load(model_path, weights_only=True)
+        self.sample_rate = sample_rate
+
+    @classmethod
+    def from_version(cls, version="44khz_8kbps"):
+        if version == "44khz_8kbps":
+            model_path = f"{DAC_DIR}/weights_{version}_0.0.1.pth"
+            return cls(model_path=model_path, sample_rate=44100)
+        else:
+            raise ValueError(f"Unknown version: {version}")
 
     def encode(self, waveform: Tensor):
         z, indices, latents, commitment_loss, codebook_loss = self.model.encode(waveform)
@@ -71,10 +81,10 @@ class DAC(nn.Module, Codec):
         latents = rearrange(latents, "b (c d) t -> b t c d", c=n_codebooks)
         codes = self.latents_to_codes(latents)
         return VQEncodeOutput(
-            z=z.mT, # (b t d): 2, 86, 1024
+            quantized_latents=z.mT, # (b t d): 2, 86, 1024
             indices=indices.mT, # 2, 86, 9
             latents=latents, # 2, 86, 9, 8
-            codes=codes,
+            codebook_vectors=codes,
         )
 
     def decode(self, z: Tensor) -> Tensor:
@@ -141,7 +151,7 @@ class DAC(nn.Module, Codec):
 
     def forward(self, x: Tensor):
         assert x.ndim == 3 and x.size(1) == 1
-        z = self.encode(x).z
+        z = self.encode(x).quantized_latents
         return self.decode(z)
 
     def indices_to_probs(self, indices, tau = 1):

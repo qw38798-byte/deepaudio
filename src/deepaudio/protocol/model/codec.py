@@ -10,9 +10,16 @@ from .model import Model
 # Only for capability
 @dataclass(eq=False)
 class EncodeOutput:
-    z: Tensor
+    """Codec encode result with both discrete and continuous representations.
+
+    Shape convention:
+        `latents`, `codebook_vectors`, and `quantized_latents` keep their
+        feature dimension on the last axis, while the leading axes preserve the
+        aligned spatial or temporal structure of the encoded representation.
+    """
+    quantized_latents: Tensor
     indices: Tensor | None = None
-    codes: Tensor | None = None
+    codebook_vectors: Tensor | None = None
     latents: Tensor | None = None
     length: int | None = None
 
@@ -30,18 +37,19 @@ class Codec(VectorQuantizer, Model):
             x (Tensor): Input audio waveform, shape `(batch, channels, samples)`.
 
         Returns:
-            EncodeOutput: A dataclass containing the quantized latents (`z`),
-                codebook indices (`indices`), raw code vectors (`codes`),
+            EncodeOutput: A dataclass containing the quantized latents (`quantized_latents`),
+                codebook indices (`indices`), raw codebook vectors (`codebook_vectors`),
                 continuous latents (`latents`), and original length (`length`).
         """
         ...
 
-    def decode(self, z: Tensor) -> Tensor:
+    def decode(self, quantized_latents: Tensor) -> Tensor:
         """
-        Decoding quantized latents `z` back to audio waveform.
+        Decoding quantized latents back to audio waveform.
 
         Args:
-            z (Tensor): Quantized latent representation, typically `EncodeOutput.z`.
+            quantized_latents (Tensor): Quantized latent representation, typically
+                `EncodeOutput.quantized_latents`.
                 Shape is `(batch, latent_frames, latent_dim)`.
                 Note: `latent_frames` is typically much smaller than the original
                 audio samples (e.g., 512x downsampled).
@@ -51,7 +59,7 @@ class Codec(VectorQuantizer, Model):
         """
         ...
 
-    def project_codes(self, codes: Tensor) -> Tensor:
+    def project_codes(self, codebook_vectors: Tensor) -> Tensor:
         """
         Projects raw codebook vectors into the final latent space expected by the decoder.
 
@@ -59,10 +67,11 @@ class Codec(VectorQuantizer, Model):
         into a continuous, potentially more expressive, space for decoding.
 
         Mathematical Relationship:
-            For a typical forward pass: `encode(x).z == project_codes(encode(x).codes)`
+            For a typical forward pass:
+            `encode(x).quantized_latents == project_codes(encode(x).codebook_vectors)`
 
         Args:
-            codes (Tensor): Raw vectors fetched from the codebook(s).
+            codebook_vectors (Tensor): Raw vectors fetched from the codebook(s).
                 Shape: `(..., total_codebook_dim)`, where `total_codebook_dim` is usually
                 `num_codebooks * codebook_dim_per_book`.
 
@@ -81,7 +90,7 @@ class Codec(VectorQuantizer, Model):
         losses and during inference for analysis.
 
         Workflow:
-            `continuous_latent -> (quantize) -> codes`
+            `continuous_latent -> (quantize) -> codebook_vectors`
 
         Args:
             latents (Tensor): Continuous (unquantized) latent representations.
@@ -101,7 +110,7 @@ class Codec(VectorQuantizer, Model):
         reconstructing from stored indices.
 
         Workflow:
-            `indices -> (lookup) -> codes -> (project) -> z -> (decode) -> audio`
+            `indices -> (lookup) -> codebook_vectors -> (project) -> quantized_latents -> (decode) -> audio`
 
         Args:
             indices (Tensor): Codebook indices. Shape: `(..., num_codebooks)`.

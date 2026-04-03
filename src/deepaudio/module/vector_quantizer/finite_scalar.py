@@ -16,18 +16,18 @@ class FSQConfig:
 
     Args:
         hidden_size: Input dimension size.
-        level_list: Quantization levels per dimension. Defaults to power=16 config.
+        num_levels_per_codebook: Quantization levels per dimension. Defaults to power=16 config.
         num_codebooks: Number of parallel codebooks.
         expert_type: Expert type for projector.
     """
     hidden_size: int
-    level_list: Optional[Tuple[int]] = None
+    num_levels_per_codebook: Optional[Tuple[int]] = None
     num_codebooks: int = 64
     expert_type: ExpertType = None
 
     def __post_init__(self):
-        if self.level_list is None:
-            self.level_list = default_level_list(16)
+        if self.num_levels_per_codebook is None:
+            self.num_levels_per_codebook = default_num_levels_per_codebook(16)
 
         if self.expert_type is None:
             self.expert_type = ExpertType.LINEAR
@@ -72,17 +72,17 @@ class FiniteScalarQuantizer(nn.Module):
             config = FSQConfig()
 
         self.config = config
-        self.level_list = config.level_list
+        self.num_levels_per_codebook = config.num_levels_per_codebook
 
         # Precompute basis for index calculation (cumulative product of levels)
         self._basis = nn.Buffer(torch.cumprod(
-            torch.tensor([1, *self.level_list[:-1]]), dim=0,
+            torch.tensor([1, *self.num_levels_per_codebook[:-1]]), dim=0,
             dtype=torch.int
         ))
 
         # Precompute quantization parameters
-        self.offset_list = [0 if level % 2 else 0.5 for level in self.level_list]
-        self._levels = nn.Buffer(torch.tensor(self.level_list, dtype=torch.int))
+        self.offset_list = [0 if level % 2 else 0.5 for level in self.num_levels_per_codebook]
+        self._levels = nn.Buffer(torch.tensor(self.num_levels_per_codebook, dtype=torch.int))
         # (1 - eps) enforces the range to be smaller than (-half_l , half_l)
         # it is for avoiding areas with little gradients
         self._half_levels = nn.Buffer((self._levels - 1) * (1 - self.eps) / 2)
@@ -95,7 +95,7 @@ class FiniteScalarQuantizer(nn.Module):
         self.num_codebooks = config.num_codebooks
 
         # Determine if projection is needed
-        effect_dim = len(self.level_list) * self.num_codebooks
+        effect_dim = len(self.num_levels_per_codebook) * self.num_codebooks
         self.use_project = (self.dim != effect_dim)
 
         if self.use_project:
@@ -122,9 +122,9 @@ class FiniteScalarQuantizer(nn.Module):
         indices = self.codes_to_indices(codes)  # ..., c
         z_q: Tensor = self.project_codes(codes)  # ... d
         return EncodeOutput(
-            z=z_q,
+            quantized_latents=z_q,
             indices=indices,
-            codes=codes,
+            codebook_vectors=codes,
             latents=z_e,
         )
 
@@ -249,7 +249,7 @@ class FiniteScalarQuantizer(nn.Module):
             probs: (..., num_codebooks, codebook_dim, L)
         """
         level_indices = self.indices_to_levels(indices)  # (..., c, d)
-        level = max(self.level_list)
+        level = max(self.num_levels_per_codebook)
         level_values = torch.arange(level, device=level_indices.device)
         dist = (level_indices.unsqueeze(-1) - level_values) ** 2
         probs = torch.softmax(-dist / tau, dim=-1)
@@ -304,7 +304,7 @@ class FiniteScalarQuantizer(nn.Module):
     ):
         config = FSQConfig(
             hidden_size,
-            level_list=level_list,
+            num_levels_per_codebook=level_list,
             num_codebooks=num_codebooks,
             expert_type=expert_type,
         )
@@ -316,16 +316,16 @@ class FiniteScalarQuantizer(nn.Module):
 
     @property
     def codebook_size(self):
-        return max(self.level_list)
+        return max(self.num_levels_per_codebook)
 
     @property
     def codebook_dim(self) -> int:
-        return len(self.level_list)
+        return len(self.num_levels_per_codebook)
 
     def _is_levels(self, indices: Tensor):
         return (
             indices.ndim == 4 # B T K C
-            and indices.size(-1) == len(self.level_list)
+            and indices.size(-1) == len(self.num_levels_per_codebook)
             and indices.size(-2) == self.num_codebooks
         )
 
@@ -333,7 +333,7 @@ class FiniteScalarQuantizer(nn.Module):
         return codes_or_latents.size(-1) != self.codebook_dim
 
 
-def default_level_list(power: Literal[8, 10, 12, 14, 16]) -> Tuple[int, ...]:
+def default_num_levels_per_codebook(power: Literal[8, 10, 12, 14, 16]) -> Tuple[int, ...]:
     """
     Generate default level configurations for FSQ based on target bitrate.
 

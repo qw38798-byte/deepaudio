@@ -1,4 +1,5 @@
 import warnings
+from dataclasses import asdict, is_dataclass
 
 from torch import Tensor
 from lightning import pytorch as pl
@@ -7,6 +8,7 @@ from deepaudio.protocol.optim import OptimizerConfig, SchedulerConfig, Optimizer
 from deepaudio.protocol.lightning import CallbackType
 from deepaudio.optim.optimizer import OptimizerConfigRegistry
 from deepaudio.optim.scheduler import SchedulerConfigRegistry, SequentialSchedulerConfig
+from deepaudio.model.helper import LoadModelResult
 
 from .mixin import CallbackMixin, OptimMixin, LogMixin
 
@@ -74,6 +76,33 @@ class LightningModule(
             warnings.warn("`tiny_overfit=True`: reusing the first training batch for all train steps.")
 
         return self._tiny_overfit_batch
+
+    def log_load_model_result(
+        self,
+        result: LoadModelResult,
+        key: str = None
+    ):
+        model = result.model
+
+        if key is None:
+            key = "default_model"
+
+        if hasattr(self.model, "config") and is_dataclass(self.model.config):
+            model_kwargs = asdict(self.model.config)
+        else:
+            model_kwargs = {}
+            warnings.warn(
+                f"{type(model)} does not have a config yet."
+            )
+
+        self.hparams.update({
+            key: {
+                "name": model.__class__.__name__,
+                "kwargs": model_kwargs,
+                "missing_keys": result.missing_keys,
+                "unexpected_keys": result.unexpected_keys,
+            }
+        })
 
 
 def _clone_batch(batch):

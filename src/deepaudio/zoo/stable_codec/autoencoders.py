@@ -11,8 +11,8 @@ from alias_free_torch import Activation1d
 from typing import List, Literal, Dict, Any, Callable
 from einops import rearrange
 
-from ..inference.sampling import sample
-from ..inference.utils import prepare_audio
+from .inference.sampling import sample
+from .inference.utils import prepare_audio
 from .blocks import SnakeBeta
 from .bottleneck import Bottleneck, DiscreteBottleneck
 from .diffusion import ConditionedDiffusionModel, DAU1DCondWrapper, UNet1DCondWrapper, DiTWrapper
@@ -39,10 +39,10 @@ def get_activation(activation: Literal["elu", "snake", "none"], antialias=False,
         act = nn.Identity()
     else:
         raise ValueError(f"Unknown activation {activation}")
-    
+
     if antialias:
         act = Activation1d(act)
-    
+
     return act
 
 def fold_channels_into_batch(x):
@@ -58,7 +58,7 @@ def unfold_channels_from_batch(x, channels):
 class ResidualUnit(nn.Module):
     def __init__(self, in_channels, out_channels, dilation, use_snake=False, antialias_activation=False):
         super().__init__()
-        
+
         self.dilation = dilation
 
         padding = (dilation * (7-1)) // 2
@@ -74,7 +74,7 @@ class ResidualUnit(nn.Module):
 
     def forward(self, x):
         res = x
-        
+
         if self.training:
             x = checkpoint(self.layers, x)
         else:
@@ -93,9 +93,9 @@ class TAAEBlock(nn.Module):
         super().__init__()
         if type not in ['encoder', 'decoder']:
             raise ValueError(f"Unknown type {type}. Must be 'encoder' or 'decoder'")
-        
+
         self.checkpointing = checkpointing
-        
+
         transformer_dim = out_channels if type == 'encoder' else in_channels
         transformers = []
         transformers.append(Transpose())
@@ -103,15 +103,15 @@ class TAAEBlock(nn.Module):
         self.sliding_window = sliding_window
 
         for _ in range(transformer_depth):
-            transformers.append(TransformerBlock(transformer_dim, 
-                                                 dim_heads = 128, 
-                                                 causal = False, 
-                                                 zero_init_branch_outputs = True if not layer_scale else False, 
-                                                 remove_norms = False, 
-                                                 conformer = conformer, 
-                                                 layer_scale = layer_scale, 
-                                                 add_rope = True, 
-                                                 attn_kwargs={'qk_norm': "ln"}, 
+            transformers.append(TransformerBlock(transformer_dim,
+                                                 dim_heads = 128,
+                                                 causal = False,
+                                                 zero_init_branch_outputs = True if not layer_scale else False,
+                                                 remove_norms = False,
+                                                 conformer = conformer,
+                                                 layer_scale = layer_scale,
+                                                 add_rope = True,
+                                                 attn_kwargs={'qk_norm': "ln"},
                                                  ff_kwargs={'mult': 4, 'no_bias': False},
                                                  norm_kwargs = {'eps': 1e-2}))
         transformers.append(Transpose())
@@ -156,11 +156,11 @@ class TAAEBlock(nn.Module):
         return x
 
 class TAAEEncoder(nn.Module):
-    def __init__(self, 
-                 in_channels=2, 
-                 channels=128, 
-                 latent_dim=32, 
-                 c_mults = [1, 2, 4, 8], 
+    def __init__(self,
+                 in_channels=2,
+                 channels=128,
+                 latent_dim=32,
+                 c_mults = [1, 2, 4, 8],
                  strides = [2, 4, 8, 8],
                  transformer_depths = [3,3,3,3],
                  use_snake=False,
@@ -172,7 +172,7 @@ class TAAEEncoder(nn.Module):
                  **kwargs
         ):
         super().__init__()
-          
+
         channel_dims = [c * channels for c in c_mults]
         channel_dims = [channel_dims[0]] + channel_dims
 
@@ -193,11 +193,11 @@ class TAAEEncoder(nn.Module):
         return self.layers(x)
 
 class TAAEDecoder(nn.Module):
-    def __init__(self, 
-                 out_channels=2, 
-                 channels=128, 
-                 latent_dim=32, 
-                 c_mults = [1, 2, 4, 8], 
+    def __init__(self,
+                 out_channels=2,
+                 channels=128,
+                 latent_dim=32,
+                 c_mults = [1, 2, 4, 8],
                  strides = [2, 4, 8, 8],
                  transformer_depths = [3,3,3,3],
                  use_snake=False,
@@ -218,9 +218,9 @@ class TAAEDecoder(nn.Module):
         layers = [
             WNConv1d(in_channels=latent_dim, out_channels=channel_dims[-1], kernel_size=3, padding=1, bias = True)
         ]
-        
+
         for i in range(self.depth, 0, -1):
-            layers += [TAAEBlock(in_channels=channel_dims[i], out_channels=channel_dims[i-1], stride=strides[i-1], type = 'decoder', transformer_depth = transformer_depths[i-1], use_snake=use_snake, sliding_window = sliding_window, checkpointing = checkpointing, conformer = conformer, layer_scale = layer_scale, use_dilated_conv = use_dilated_conv, **kwargs)]  
+            layers += [TAAEBlock(in_channels=channel_dims[i], out_channels=channel_dims[i-1], stride=strides[i-1], type = 'decoder', transformer_depth = transformer_depths[i-1], use_snake=use_snake, sliding_window = sliding_window, checkpointing = checkpointing, conformer = conformer, layer_scale = layer_scale, use_dilated_conv = use_dilated_conv, **kwargs)]
 
         layers += [get_activation("snake" if use_snake else "none", antialias=False, channels=channel_dims[0]),
                     WNConv1d(in_channels=channel_dims[0], out_channels=out_channels, kernel_size=7, padding=3, bias = False)]
@@ -257,7 +257,7 @@ class DecoderBlock(nn.Module):
             upsample_layer = nn.Sequential(
                 nn.Upsample(scale_factor=stride, mode="nearest"),
                 WNConv1d(in_channels=in_channels,
-                        out_channels=out_channels, 
+                        out_channels=out_channels,
                         kernel_size=2*stride,
                         stride=1,
                         bias=False,
@@ -283,18 +283,18 @@ class DecoderBlock(nn.Module):
         return self.layers(x)
 
 class OobleckEncoder(nn.Module):
-    def __init__(self, 
-                 in_channels=2, 
-                 channels=128, 
-                 latent_dim=32, 
-                 c_mults = [1, 2, 4, 8], 
+    def __init__(self,
+                 in_channels=2,
+                 channels=128,
+                 latent_dim=32,
+                 c_mults = [1, 2, 4, 8],
                  strides = [2, 4, 8, 8],
                  use_snake=False,
                  antialias_activation=False
         ):
         super().__init__()
         self.in_channels = in_channels
-          
+
         c_mults = [1] + c_mults
 
         self.depth = len(c_mults)
@@ -302,7 +302,7 @@ class OobleckEncoder(nn.Module):
         layers = [
             WNConv1d(in_channels=in_channels, out_channels=c_mults[0] * channels, kernel_size=7, padding=3)
         ]
-        
+
         for i in range(self.depth-1):
             layers += [EncoderBlock(in_channels=c_mults[i]*channels, out_channels=c_mults[i+1]*channels, stride=strides[i], use_snake=use_snake)]
 
@@ -318,11 +318,11 @@ class OobleckEncoder(nn.Module):
 
 
 class OobleckDecoder(nn.Module):
-    def __init__(self, 
-                 out_channels=2, 
-                 channels=128, 
-                 latent_dim=32, 
-                 c_mults = [1, 2, 4, 8], 
+    def __init__(self,
+                 out_channels=2,
+                 channels=128,
+                 latent_dim=32,
+                 c_mults = [1, 2, 4, 8],
                  strides = [2, 4, 8, 8],
                  use_snake=False,
                  antialias_activation=False,
@@ -332,19 +332,19 @@ class OobleckDecoder(nn.Module):
         self.out_channels = out_channels
 
         c_mults = [1] + c_mults
-        
+
         self.depth = len(c_mults)
 
         layers = [
             WNConv1d(in_channels=latent_dim, out_channels=c_mults[-1]*channels, kernel_size=7, padding=3),
         ]
-        
+
         for i in range(self.depth-1, 0, -1):
             layers += [DecoderBlock(
-                in_channels=c_mults[i]*channels, 
-                out_channels=c_mults[i-1]*channels, 
-                stride=strides[i-1], 
-                use_snake=use_snake, 
+                in_channels=c_mults[i]*channels,
+                out_channels=c_mults[i-1]*channels,
+                stride=strides[i-1],
+                use_snake=use_snake,
                 antialias_activation=antialias_activation,
                 use_nearest_upsample=use_nearest_upsample
                 )
@@ -440,7 +440,7 @@ class AudioAutoencoder(nn.Module):
         self.pretransform = pretransform
 
         self.soft_clip = soft_clip
- 
+
         self.is_discrete = self.bottleneck is not None and self.bottleneck.is_discrete
 
     def encode(self, audio, skip_bottleneck: bool = False, return_info=False, skip_pretransform=False, iterate_batch=False, **kwargs):
@@ -484,7 +484,7 @@ class AudioAutoencoder(nn.Module):
             latents, bottleneck_info = self.bottleneck.encode(latents, return_info=True, **kwargs)
 
             info.update(bottleneck_info)
-        
+
         if return_info:
             return latents, info
 
@@ -530,9 +530,9 @@ class AudioAutoencoder(nn.Module):
 
         if self.soft_clip:
             decoded = torch.tanh(decoded)
-        
+
         return decoded
-          
+
     def decode_tokens(self, tokens, **kwargs):
         '''
         Decode discrete tokens to audio
@@ -544,7 +544,7 @@ class AudioAutoencoder(nn.Module):
         latents = self.bottleneck.decode_tokens(tokens, **kwargs)
 
         return self.decode(latents, **kwargs)
-  
+
     def preprocess_audio_for_encoder(self, audio, in_sr):
         '''
         Preprocess single audio tensor (Channels x Length) to be compatible with the encoder.
@@ -581,7 +581,7 @@ class AudioAutoencoder(nn.Module):
             elif len(audio.shape) == 1:
                 # Mono signal, channel dimension is missing, unsqueeze it in
                 audio = audio.unsqueeze(0)
-            assert len(audio.shape)==2, "Audio should be shape (Channels x Length) with no batch dimension" 
+            assert len(audio.shape)==2, "Audio should be shape (Channels x Length) with no batch dimension"
             # Resample audio
             if in_sr != self.sample_rate:
                 resample_tf = T.Resample(in_sr, self.sample_rate).to(audio.device)
@@ -593,10 +593,10 @@ class AudioAutoencoder(nn.Module):
         padded_audio_length = max_length + (self.min_length - (max_length % self.min_length)) % self.min_length
         for i in range(batch_size):
             # Pad it & if necessary, mixdown/duplicate stereo/mono channels to support model
-            new_audio[i] = prepare_audio(new_audio[i], in_sr=in_sr, target_sr=in_sr, target_length=padded_audio_length, 
+            new_audio[i] = prepare_audio(new_audio[i], in_sr=in_sr, target_sr=in_sr, target_length=padded_audio_length,
                 target_channels=self.in_channels, device=new_audio[i].device).squeeze(0)
-        # convert to tensor 
-        return torch.stack(new_audio) 
+        # convert to tensor
+        return torch.stack(new_audio)
 
     def encode_audio(self, audio, chunked=False, overlap=32, chunk_size=128, **kwargs):
         '''
@@ -667,7 +667,7 @@ class AudioAutoencoder(nn.Module):
                 # paste the chunked audio into our y_final output audio
                 y_final[:,:,t_start:t_end] = y_chunk[:,:,chunk_start:chunk_end]
             return y_final
-    
+
     def decode_audio(self, latents, chunked=False, overlap=32, chunk_size=128, **kwargs):
         '''
         Decode latents to audio. 
@@ -731,7 +731,7 @@ class AudioAutoencoder(nn.Module):
                 y_final[:,:,t_start:t_end] = y_chunk[:,:,chunk_start:chunk_end]
             return y_final
 
-    
+
 class DiffusionAutoencoder(AudioAutoencoder):
     def __init__(
         self,
@@ -761,7 +761,7 @@ class DiffusionAutoencoder(AudioAutoencoder):
 
         if self.decoder is not None:
             latents = self.decode(latents)
-    
+
         # Upsample latents to match diffusion length
         if latents.shape[2] != upsampled_length:
             latents = F.interpolate(latents, size=upsampled_length, mode='nearest')
@@ -777,7 +777,7 @@ class DiffusionAutoencoder(AudioAutoencoder):
                     decoded = self.pretransform.decode(decoded)
 
         return decoded
-        
+
 # AE factories
 
 def create_encoder_from_config(encoder_config: Dict[str, Any]):
@@ -788,7 +788,7 @@ def create_encoder_from_config(encoder_config: Dict[str, Any]):
         encoder = OobleckEncoder(
             **encoder_config["config"]
         )
-    
+
     elif encoder_type == "seanet":
         from encodec.modules import SEANetEncoder
         seanet_encoder_config = encoder_config["config"]
@@ -816,7 +816,7 @@ def create_encoder_from_config(encoder_config: Dict[str, Any]):
         )
     else:
         raise ValueError(f"Unknown encoder type {encoder_type}")
-    
+
     requires_grad = encoder_config.get("requires_grad", True)
     if not requires_grad:
         for param in encoder.parameters():
@@ -856,7 +856,7 @@ def create_decoder_from_config(decoder_config: Dict[str, Any]):
         )
     else:
         raise ValueError(f"Unknown decoder type {decoder_type}")
-    
+
     requires_grad = decoder_config.get("requires_grad", True)
     if not requires_grad:
         for param in decoder.parameters():
@@ -865,7 +865,7 @@ def create_decoder_from_config(decoder_config: Dict[str, Any]):
     return decoder
 
 def create_autoencoder_from_config(config: Dict[str, Any]):
-    
+
     ae_config = config["model"]
 
     encoder = create_encoder_from_config(ae_config["encoder"])
@@ -910,7 +910,7 @@ def create_autoencoder_from_config(config: Dict[str, Any]):
     )
 
 def create_diffAE_from_config(config: Dict[str, Any]):
-    
+
     diffae_config = config["model"]
 
     if "encoder" in diffae_config:

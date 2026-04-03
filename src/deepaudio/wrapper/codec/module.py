@@ -1,36 +1,23 @@
-from pathlib import Path
 from typing import  Dict
 
 import torch
 from torch import Tensor
-from lightning.pytorch import LightningModule
+from matplotlib import pyplot as plt
 
-from deepaudio.utils.io import IOHandler
 from deepaudio.utils.helper import AudioHelper
-from deepaudio.datasets.types import DatasetName
 from deepaudio.protocol.model.codec import Codec
 from deepaudio.evaluator.codec import CodecEvaluator
+from deepaudio.plotter import plot_hist
 
-from .plot import PlotMixin
-from .. import utils
+from ..abc import WrapperABC
+from ..utils.ola import overlap_add
 
 
-class CodecWrapper(PlotMixin, LightningModule):
-    save_ext: str = "mp3"
-
-    _eval_functions = {}
-    @classmethod
-    def register(cls, name):
-        def decorator(func):
-            cls._eval_functions[name] = func
-            return func
-        return decorator
-
+class CodecWrapper(WrapperABC):
+    model: Codec
     def __init__(
         self,
         model: Codec,
-        mono: bool = False, # True If in_channels=1
-        sample_rate: int = 44100,
     ):
         """
         Args:
@@ -41,15 +28,7 @@ class CodecWrapper(PlotMixin, LightningModule):
         super().__init__()
 
         self.model = model
-
-        if hasattr(model, "num_channels"):
-            mono = model.num_channels == 1
-
-        self.mono = mono
-        self.sample_rate = sample_rate
         self.freeze()
-
-        self.io_handler = IOHandler()
         self.evaluator = CodecEvaluator(verbose=False)
 
     def encode(self, x):
@@ -63,27 +42,40 @@ class CodecWrapper(PlotMixin, LightningModule):
         Resconstruct the input waveform by `self.decode(self.encode(x))`
 
         Args:
-            waveform (Tensor): (num_channels, num_frames)
+            waveform (Tensor): (batch_size, num_channels, num_frames)
 
         Returns:
             Tensor: reconstructed waveform
         """
-        assert waveform.ndim == 2
-        dim = 1 if self.mono else 0
-        x = waveform.unsqueeze(dim)
-        z = self.encode(x).z
+        z = self.encode(waveform).quantized_latents
         y = self.decode(z)
-        return y.squeeze(dim)
+        return y
+
+    @torch.inference_mode()
+    def reconstruct(
+        self,
+        waveform: Tensor,
+        window_size: int = -1,
+        step: int = None,
+        use_vmap: bool = False,
+        verbose: bool = False,
+        **vmap_kwds,
+    ):
+        return overlap_add(
+            waveform,
+            window_size,
+            step=step,
+            use_vmap=use_vmap,
+            verbose=verbose,
+            func=self.forward,
+            **vmap_kwds
+        )
 
     def _reconstruct_with_mask(
         self,
-        waveform: Tensor,
+        x: Tensor,
         mask_ratio: float = 0.5,
     ):
-        assert waveform.ndim == 2
-        dim = 1 if self.mono else 0
-        x = waveform.unsqueeze(dim)
-
         encode_output = self.encode(x)
         indices = encode_output.indices # (b n k)
 
@@ -97,64 +89,27 @@ class CodecWrapper(PlotMixin, LightningModule):
 
         codes = self.model.indices_to_codes(indices)
         z = self.model.project_codes(codes)
-        return self.decode(z).squeeze(dim)
+        return self.decode(z)
 
     def reconstruct_with_mask(
         self,
         waveform: Tensor,
         mask_ratio: float = 0.5,
-        save_to_disk: bool = False,
-        model_name: str = "model",
-        sample_rate: int = 44100,
-    ):
-        recon = self._reconstruct_with_mask(waveform, mask_ratio)
-        if save_to_disk:
-            self.save_waveforms(
-                {
-                   f"mask_ratio={mask_ratio}": recon,
-                },
-                save_dir=f"reconstruct/{model_name}/",
-                sample_rate=sample_rate
-            )
-        return recon
-
-    def reconstruct(
-        self,
-        waveform: Tensor,
         window_size: int = -1,
         step: int = None,
         use_vmap: bool = False,
         verbose: bool = False,
         **vmap_kwds,
     ):
-        return utils.ola.overlap_add(
+        return overlap_add(
             waveform,
             window_size,
             step=step,
             use_vmap=use_vmap,
             verbose=verbose,
-            func=self.forward,
+            func=lambda x: self._reconstruct_with_mask(x, mask_ratio),
             **vmap_kwds
         )
-
-    def save_waveforms(
-        self,
-        named_waveforms: Dict[str, Tensor],
-        save_dir: Path,
-        sample_rate: int,
-    ):
-        save_dir = Path(save_dir)
-        save_dir.mkdir(parents=True, exist_ok=True)
-
-        for name, waveform in named_waveforms.items():
-            self.io_handler.save_audio(
-                save_dir / f"{name}.{self.save_ext}",
-                waveform,
-                sample_rate
-            )
-
-    def eval_on(self, dataset: DatasetName, *args, **kwargs):
-        return self._eval_functions[dataset](self, *args, **kwargs)
 
     @torch.inference_mode()
     def mix_waveforms(
@@ -172,9 +127,9 @@ class CodecWrapper(PlotMixin, LightningModule):
         recons = {}
         named_codes = {}
         for source, waveform in waveforms.items():
-            waveform = self._preprocess(waveform).to(self.device)
+            waveform = self.preprocess_waveform(waveform).to(self.device)
             encode_output = self.encode(waveform)
-            codes = encode_output.codes
+            codes = encode_output.codebook_vectors
             z = self.model.project_codes(codes)
             named_codes[source] = codes
             recons[source] = self.model.decode(z)
@@ -198,13 +153,31 @@ class CodecWrapper(PlotMixin, LightningModule):
             )
         return recons
 
-    def _preprocess(self, waveform: Tensor):
-        assert waveform.ndim == 2
-        if self.mono:
-            waveform = waveform.mean(dim=0, keepdim=True)
-        else:
-            assert waveform.size(0) == 2
-        return waveform[None]
+
+    # Plot
+    def plot_codes(
+        self,
+        waveform_or_list: Tensor | list[Tensor],
+        num_shows: int = 2,
+    ):
+        if isinstance(waveform_or_list, Tensor):
+            waveform_or_list = [waveform_or_list]
+
+        fig, axes = plt.subplots(len(waveform_or_list), num_shows)
+        fig.subplots_adjust(wspace=0.5, hspace=0.3)
+
+        for i, waveform in enumerate(waveform_or_list):
+            waveform = self.preprocess_waveform(waveform)
+            output = self.encode(waveform)
+            indices = output.indices # (b t k)
+
+            for j in range(num_shows):
+                ax = axes[i, j] if axes.ndim == 2 else axes[j]
+                plot_hist(indices[..., j], ax=ax)
+                ax.set_ylabel(None)
+                # ax.set_yticks([])
+
+        return fig
 
 
 def _create_mask(mask_shape, mask_ratio, device: str = "cpu"):

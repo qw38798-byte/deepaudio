@@ -17,7 +17,7 @@ def eca_kernel_size(channels: int,  beta: int = 1, gamma: int = 2):
     return kernel_size
 
 
-class MultiScalePool(nn.Module):
+class MultiScalePool1d(nn.Module):
     def __init__(self, in_channels: int, out_channels: Optional[int] = None):
         super().__init__()
 
@@ -97,7 +97,7 @@ class ADTRouter1d(nn.Module):
             conv_1,
             Norm(norm_type, hidden_size),
             Act(act_type),
-            nn.AdaptiveAvgPool1d(1) if not multi_scale else MultiScalePool(hidden_size),
+            nn.AdaptiveAvgPool1d(1) if not multi_scale else MultiScalePool1d(hidden_size),
             conv_2,
         )
 

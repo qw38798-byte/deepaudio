@@ -7,7 +7,7 @@ import typing as tp
 import gc
 
 from .adp import NumberEmbedder
-from ..inference.utils import set_audio_channels
+from .inference.utils import set_audio_channels
 from .factory import create_pretransform_from_config
 from .pretransforms import Pretransform
 from .utils import load_ckpt_state_dict
@@ -22,7 +22,7 @@ class Conditioner(nn.Module):
             output_dim: int,
             project_out: bool = False
             ):
-        
+
         super().__init__()
 
         self.dim = dim
@@ -31,9 +31,9 @@ class Conditioner(nn.Module):
 
     def forward(self, x: tp.Any) -> tp.Any:
         raise NotImplementedError()
-    
+
 class IntConditioner(Conditioner):
-    def __init__(self, 
+    def __init__(self,
                 output_dim: int,
                 min_val: int=0,
                 max_val: int=512
@@ -45,21 +45,21 @@ class IntConditioner(Conditioner):
         self.int_embedder = nn.Embedding(max_val - min_val + 1, output_dim).requires_grad_(True)
 
     def forward(self, ints: tp.List[int], device=None) -> tp.Any:
-            
+
             #self.int_embedder.to(device)
-    
+
             ints = torch.tensor(ints).to(device)
             ints = ints.clamp(self.min_val, self.max_val)
-    
+
             int_embeds = self.int_embedder(ints).unsqueeze(1)
-    
+
             return [int_embeds, torch.ones(int_embeds.shape[0], 1).to(device)]
 
 class NumberConditioner(Conditioner):
     '''
         Conditioner that takes a list of floats, normalizes them for a given range, and returns a list of embeddings
     '''
-    def __init__(self, 
+    def __init__(self,
                 output_dim: int,
                 min_val: float=0,
                 max_val: float=1
@@ -72,14 +72,14 @@ class NumberConditioner(Conditioner):
         self.embedder = NumberEmbedder(features=output_dim)
 
     def forward(self, floats: tp.List[float], device=None) -> tp.Any:
-    
+
             # Cast the inputs to floats
             floats = [float(x) for x in floats]
 
             floats = torch.tensor(floats).to(device)
 
             floats = floats.clamp(self.min_val, self.max_val)
-    
+
             normalized_floats = (floats - self.min_val) / (self.max_val - self.min_val)
 
             # Cast floats to same type as embedder
@@ -87,11 +87,11 @@ class NumberConditioner(Conditioner):
             normalized_floats = normalized_floats.to(embedder_dtype)
 
             float_embeds = self.embedder(normalized_floats).unsqueeze(1)
-    
+
             return [float_embeds, torch.ones(float_embeds.shape[0], 1).to(device)]
 
 class ListConditioner(Conditioner):
-    def __init__(self, 
+    def __init__(self,
                 output_dim: int,
                 options: tp.List[str]
                 ):
@@ -126,12 +126,12 @@ def clap_load_state_dict(clap_ckpt_path, clap_model):
     clap_model.load_state_dict(state_dict, strict=False)
 
 class CLAPTextConditioner(Conditioner):
-    def __init__(self, 
-                 output_dim: int, 
+    def __init__(self,
+                 output_dim: int,
                  clap_ckpt_path,
                  use_text_features = False,
                  feature_layer_ix: int = -1,
-                 audio_model_type="HTSAT-base", 
+                 audio_model_type="HTSAT-base",
                  enable_fusion=True,
                  project_out: bool = False,
                  finetune: bool = False):
@@ -148,12 +148,12 @@ class CLAPTextConditioner(Conditioner):
             warnings.simplefilter("ignore")
             try:
                 import laion_clap
-                
+
                 model = laion_clap.CLAP_Module(enable_fusion=enable_fusion, amodel=audio_model_type, device='cpu')
 
                 if self.finetune:
                     self.model = model
-                else: 
+                else:
                     self.__dict__["model"] = model
 
                 clap_load_state_dict(clap_ckpt_path, self.model.model)
@@ -198,7 +198,7 @@ class CLAPTextConditioner(Conditioner):
             # Cast text feature to same type as proj_out, unless proj_out is Identity
             if not isinstance(self.proj_out, nn.Identity):
                 proj_out_dtype = next(self.proj_out.parameters()).dtype
-                text_features = text_features.to(proj_out_dtype)                        
+                text_features = text_features.to(proj_out_dtype)
 
             return [self.proj_out(text_features), text_attention_mask]
 
@@ -218,10 +218,10 @@ class CLAPTextConditioner(Conditioner):
         return [self.proj_out(text_embedding), torch.ones(text_embedding.shape[0], 1).to(device)]
 
 class CLAPAudioConditioner(Conditioner):
-    def __init__(self, 
-                 output_dim: int, 
+    def __init__(self,
+                 output_dim: int,
                  clap_ckpt_path,
-                 audio_model_type="HTSAT-base", 
+                 audio_model_type="HTSAT-base",
                  enable_fusion=True,
                  project_out: bool = False):
         super().__init__(512, output_dim, project_out=project_out)
@@ -235,12 +235,12 @@ class CLAPAudioConditioner(Conditioner):
             warnings.simplefilter("ignore")
             try:
                 import laion_clap
-                
+
                 model = laion_clap.CLAP_Module(enable_fusion=enable_fusion, amodel=audio_model_type, device='cpu')
 
                 if self.finetune:
                     self.model = model
-                else: 
+                else:
                     self.__dict__["model"] = model
 
                 clap_load_state_dict(clap_ckpt_path, self.model.model)
@@ -288,7 +288,7 @@ class T5Conditioner(Conditioner):
     T5_MODELS = ["t5-small", "t5-base", "t5-large", "t5-3b", "t5-11b",
               "google/flan-t5-small", "google/flan-t5-base", "google/flan-t5-large",
               "google/flan-t5-xl", "google/flan-t5-xxl", "google/t5-v1_1-xl", "google/t5-v1_1-xxl"]
-    
+
     T5_MODEL_DIMS = {
         "t5-small": 512,
         "t5-base": 768,
@@ -316,7 +316,7 @@ class T5Conditioner(Conditioner):
     ):
         assert t5_model_name in self.T5_MODELS, f"Unknown T5 model name: {t5_model_name}"
         super().__init__(self.T5_MODEL_DIMS[t5_model_name], output_dim, project_out=project_out)
-        
+
         from transformers import T5EncoderModel, AutoTokenizer
 
         self.max_length = max_length
@@ -334,15 +334,15 @@ class T5Conditioner(Conditioner):
                 model = T5EncoderModel.from_pretrained(t5_model_name).train(enable_grad).requires_grad_(enable_grad).to(torch.float16)
             finally:
                 logging.disable(previous_level)
-            
+
         if self.enable_grad:
             self.model = model
-        else: 
+        else:
             self.__dict__["model"] = model
 
 
     def forward(self, texts: tp.List[str], device: tp.Union[torch.device, str]) -> tp.Tuple[torch.Tensor, torch.Tensor]:
-        
+
         self.model.to(device)
         self.proj_out.to(device)
 
@@ -358,11 +358,11 @@ class T5Conditioner(Conditioner):
         attention_mask = encoded["attention_mask"].to(device).to(torch.bool)
 
         self.model.eval()
-            
+
         with torch.cuda.amp.autocast(dtype=torch.float16) and torch.set_grad_enabled(self.enable_grad):
             embeddings = self.model(
                 input_ids=input_ids, attention_mask=attention_mask
-            )["last_hidden_state"]    
+            )["last_hidden_state"]
 
         # Cast embeddings to same type as proj_out, unless proj_out is Identity
         if not isinstance(self.proj_out, nn.Identity):
@@ -374,7 +374,7 @@ class T5Conditioner(Conditioner):
         embeddings = embeddings * attention_mask.unsqueeze(-1).float()
 
         return embeddings, attention_mask
-    
+
 class PhonemeConditioner(Conditioner):
     """
     A conditioner that turns text into phonemes and embeds them using a lookup table
@@ -393,7 +393,7 @@ class PhonemeConditioner(Conditioner):
             project_out: bool = False,
     ):
         super().__init__(output_dim, output_dim, project_out=project_out)
-        
+
         from g2p_en import G2p
 
         self.max_length = max_length
@@ -404,12 +404,12 @@ class PhonemeConditioner(Conditioner):
         self.phoneme_embedder = nn.Embedding(len(self.g2p.phonemes) + 2, output_dim)
 
     def forward(self, texts: tp.List[str], device: tp.Union[torch.device, str]) -> tp.Tuple[torch.Tensor, torch.Tensor]:
-        
+
         self.phoneme_embedder.to(device)
         self.proj_out.to(device)
 
         batch_phonemes = [self.g2p(text) for text in texts] # shape [batch_size, length]
-        
+
         phoneme_ignore = [" ", *string.punctuation]
 
         # Remove ignored phonemes and cut to max length
@@ -421,16 +421,16 @@ class PhonemeConditioner(Conditioner):
         #Pad to match longest and make a mask tensor for the padding
         longest = max([len(ids) for ids in phoneme_ids])
         phoneme_ids = [ids + [0] * (longest - len(ids)) for ids in phoneme_ids]
-        
+
         phoneme_ids = torch.tensor(phoneme_ids).to(device)
 
         # Convert to embeddings
         phoneme_embeds = self.phoneme_embedder(phoneme_ids)
-        
+
         phoneme_embeds = self.proj_out(phoneme_embeds)
 
         return phoneme_embeds, torch.ones(phoneme_embeds.shape[0], phoneme_embeds.shape[1]).to(device)
-  
+
 class TokenizerLUTConditioner(Conditioner):
     """
     A conditioner that embeds text using a lookup table on a pretrained tokenizer's vocabulary
@@ -452,7 +452,7 @@ class TokenizerLUTConditioner(Conditioner):
             special_tokens: tp.List[str] = []
     ):
         super().__init__(output_dim, output_dim, project_out=project_out)
-        
+
         from transformers import AutoTokenizer
 
          # Suppress logging from transformers
@@ -491,9 +491,9 @@ class TokenizerLUTConditioner(Conditioner):
 
         input_ids = encoded["input_ids"].to(device)
         attention_mask = encoded["attention_mask"].to(device).to(torch.bool)
-    
+
         embeddings = self.token_embedder(input_ids)
-            
+
         embeddings = self.proj_out(embeddings)
 
         embeddings = embeddings * attention_mask.unsqueeze(-1).float()
@@ -519,7 +519,7 @@ class PretransformConditioner(Conditioner):
             self.__dict__["pretransform"] = pretransform
         else:
             self.pretransform = pretransform
-        
+
 
     def forward(self, audio: tp.Union[torch.Tensor, tp.List[torch.Tensor], tp.Tuple[torch.Tensor]], device: tp.Union[torch.device, str]) -> tp.Tuple[torch.Tensor, torch.Tensor]:
 
@@ -537,7 +537,7 @@ class PretransformConditioner(Conditioner):
         audio = set_audio_channels(audio, self.pretransform.io_channels)
 
         audio = audio.to(device)
-        
+
         latents = self.pretransform.encode(audio)
 
         latents = self.proj_out(latents)
@@ -555,12 +555,12 @@ class SourceMixConditioner(Conditioner):
 
     """
     def __init__(
-        self, 
-        pretransform: Pretransform, 
-        output_dim: int, 
-        save_pretransform: bool = False, 
-        source_keys: tp.List[str] = [], 
-        pre_encoded: bool = False, 
+        self,
+        pretransform: Pretransform,
+        output_dim: int,
+        save_pretransform: bool = False,
+        source_keys: tp.List[str] = [],
+        pre_encoded: bool = False,
         allow_null_source=False,
         source_length=None
     ):
@@ -573,7 +573,7 @@ class SourceMixConditioner(Conditioner):
 
         self.source_keys = source_keys
 
-        self.source_heads = nn.ModuleList([nn.Conv1d(pretransform.encoded_channels, output_dim, kernel_size=1) for _ in source_keys])        
+        self.source_heads = nn.ModuleList([nn.Conv1d(pretransform.encoded_channels, output_dim, kernel_size=1) for _ in source_keys])
 
         self.pre_encoded = pre_encoded
 
@@ -614,7 +614,7 @@ class SourceMixConditioner(Conditioner):
                         audio = audio.to(device)
                         latents = self.pretransform.encode(audio).squeeze(0)
                     else:
-                        latents = source.to(device)           
+                        latents = source.to(device)
 
                     latents = latents.to(dtype)
 
@@ -622,7 +622,7 @@ class SourceMixConditioner(Conditioner):
                         mix = self.source_heads[key_ix](latents)
                     else:
                         mix += self.source_heads[key_ix](latents)
-            
+
             if mix is not None:
                 mixes.append(mix)
             else:
@@ -670,7 +670,7 @@ class MultiConditioner(nn.Module):
                 #Unwrap the condition info if it's a single-element list or tuple, this is to support collation functions that wrap everything in a list
                 if (isinstance(x[condition_key], list) or isinstance(x[condition_key], tuple)) and len(x[condition_key]) == 1:
                     conditioner_input = x[condition_key][0]
-                    
+
                 else:
                     conditioner_input = x[condition_key]
 
@@ -682,7 +682,7 @@ class MultiConditioner(nn.Module):
                 output[key] = conditioner(conditioner_inputs, device)
 
         return output
-    
+
 def create_multi_conditioner_from_conditioning_config(config: tp.Dict[str, tp.Any], pretransform=None) -> MultiConditioner:
     """
     Create a MultiConditioner from a conditioning config dictionary
@@ -693,7 +693,7 @@ def create_multi_conditioner_from_conditioning_config(config: tp.Dict[str, tp.An
     """
     conditioners = {}
     cond_dim = config["cond_dim"]
-    
+
     default_keys = config.get("default_keys", {})
 
     pre_encoded_keys = config.get("pre_encoded_keys", [])
@@ -704,7 +704,7 @@ def create_multi_conditioner_from_conditioning_config(config: tp.Dict[str, tp.An
         conditioner_type = conditioner_info["type"]
 
         conditioner_config = {"output_dim": cond_dim}
-        
+
         conditioner_config.update(conditioner_info["config"])
 
         if conditioner_type == "t5":

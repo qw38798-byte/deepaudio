@@ -22,7 +22,7 @@ class MusicSourceSeparation(LightningModuleAdapter):
         model_or_dict: Separator = None,
         **lightning_module_kwargs
     ):
-        super().__init__(model_or_dict=model_or_dict, **lightning_module_kwargs)
+        super().__init__(model=model_or_dict, **lightning_module_kwargs)
 
         self.audio_helper = AudioHelper()
         self.loss_fn = CodecLoss.from_preset(loss_preset)

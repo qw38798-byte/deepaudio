@@ -1,4 +1,0 @@
-_target_: deepaudio.task.codec.Codec
-name: default_name
-workspace: ${experiment.workspace}
-enable_compile: true

@@ -1,4 +1,4 @@
-from ._core import get_env_path
+from .core import get_env_path
 
 
 DEFAULT_DATASET_DIR = get_env_path(

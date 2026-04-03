@@ -1,12 +1,14 @@
 from typing import Optional
 
-from torch import nn
+from torch import Tensor, nn
 from einops import rearrange
 
+from deepaudio.environ import DYNACODEC_DIR
 from deepaudio.protocol.model import Codec, ModelName
 
 from .module import Encoder, Quantizer, Decoder, Config
 from ..utils import ModelRegistry
+from ..helper import ModelLoader
 
 
 @ModelRegistry.register(ModelName.DYNACODEC)
@@ -21,20 +23,20 @@ class DynaCodec(nn.Module, Codec):
         self.decoder = Decoder(config)
         self.quantizer = Quantizer(config)
 
-    def encode(self, x):
-        z = self.encoder(x)
-        z = rearrange(z, "b c t -> b t c")
-        return self.quantizer.forward(z)
+    def encode(self, waveform: Tensor):
+        latent_features = self.encoder(waveform)
+        latent_features = rearrange(latent_features, "b c t -> b t c")
+        return self.quantizer.forward(latent_features)
 
-    def decode(self, z):
-        z = rearrange(z, "b t c -> b c t")
-        return self.decoder(z)
+    def decode(self, quantized_latents: Tensor):
+        quantized_latents = rearrange(quantized_latents, "b t c -> b c t")
+        return self.decoder(quantized_latents)
 
-    def forward(self, x):
-        return self.decode(self.encode(x).z)
+    def forward(self, waveform: Tensor):
+        return self.decode(self.encode(waveform).z)
 
-    def latents_to_codes(self, x):
-        return self.quantizer.latents_to_codes(x)
+    def latents_to_codes(self, latents: Tensor):
+        return self.quantizer.latents_to_codes(latents)
 
     def project_codes(self, codes):
         return self.quantizer.project_codes(codes)
@@ -55,8 +57,13 @@ class DynaCodec(nn.Module, Codec):
         return self.quantizer.logits_to_mask(logits)
 
     @property
-    def level_list(self):
-        return self.quantizer.level_list
+    def num_levels(self):
+        return self.quantizer.num_
+
+    @property
+    def num(self):
+        # Backward-compatible alias. Prefer `num_levels`.
+        return self.num_levels
 
     @property
     def num_codebooks(self):
@@ -82,7 +89,14 @@ class DynaCodec(nn.Module, Codec):
     def codebook_dim(self):
         return self.quantizer.codebook_dim
 
-
-DynaCodec.Config = Config
-DynaCodec.default_checkpoint_path = f"/mnt/pami201/zhuyin/model/dynacodec/md.ckpt"
+    @classmethod
+    def from_version(
+        cls,
+        version: str = "stereo_24kbps_v1",
+    ):
+        model = cls(Config())
+        checkpoint_path = f"{DYNACODEC_DIR}/{version}.ckpt"
+        helper = ModelLoader()
+        helper.load(model, checkpoint_path)
+        return model
 # EOF

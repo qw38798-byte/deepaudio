@@ -1,8 +1,0 @@
-_target_: deepaudio.pl_module.codec_transformer.mae.ACT
-name: default_name
-workspace: ${experiment.workspace}
-codec:
-    _target_: deepaudio.model.load_model
-    name: dynacodec
-    checkpoint_path: /mnt/pami201/zhuyin/model/dynacodec/v1.ckpt
-enable_compile: true

@@ -16,13 +16,14 @@ descript-audio-codec
 triton
 flash-linear-attention
 
-# NPU
-onnx
-onnxruntime
+# Inference runtime
+# Please install `onnx` and `onnxruntime` with conda when needed.
 
 # 3rd
 transformers
 modelscope
+alias_free_torch
+k_diffusion
 
 # framework
 flow_matching

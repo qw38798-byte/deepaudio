@@ -7,8 +7,6 @@ ROOT = Path(__file__).parent.resolve()
 PLATFORM_DEPENDENCY_MARKERS = {
     "triton": "platform_system == 'Linux'",
     "flash-linear-attention": "platform_system == 'Linux'",
-    "onnx": "platform_system == 'Linux'",
-    "onnxruntime": "platform_system == 'Linux'",
 }
 
 

@@ -75,8 +75,6 @@ def save(
 def load(
     uri: Path | str,
     *,
-    sample_rate: Optional[int] = None,
-    num_channels: Optional[int] = None,
     frame_offset: int = 0,
     num_frames: int = -1,
     backend: Optional[str] = None,
@@ -110,26 +108,26 @@ def load(
         raise ValueError("`num_frames` must be -1 or a positive integer.")
 
     waveform: Tensor
-    source_sample_rate: int
+    sample_rate: int
 
     if _USE_TORCHCODEC:
         try:
             decoder = torchcodec.decoders.AudioDecoder(str(uri))
             meta = decoder.metadata
-            source_sample_rate = int(meta.sample_rate)
+            sample_rate = int(meta.sample_rate)
             source_num_channels = int(getattr(meta, "num_channels", 0) or 0)
 
             if num_frames < 0:
                 samples = decoder.get_all_samples().data
             else:
-                start = frame_offset / source_sample_rate
-                end = (frame_offset + num_frames) / source_sample_rate
+                start = frame_offset / sample_rate
+                end = (frame_offset + num_frames) / sample_rate
                 samples = decoder.get_samples_played_in_range(start, end).data
 
             waveform = _ensure_channels_first(samples, source_num_channels)
         except Exception as e:
             warnings.warn(f"torchcodec load failed, fallback to torchaudio: {e}")
-            waveform, source_sample_rate = torchaudio.load(
+            waveform, sample_rate = torchaudio.load(
                 str(uri),
                 frame_offset=frame_offset,
                 num_frames=num_frames,
@@ -138,7 +136,7 @@ def load(
                 backend=backend,
             )
     else:
-        waveform, source_sample_rate = torchaudio.load(
+        waveform, sample_rate = torchaudio.load(
             str(uri),
             frame_offset=frame_offset,
             num_frames=num_frames,
@@ -147,17 +145,10 @@ def load(
             backend=backend,
         )
 
-    if sample_rate is not None and int(sample_rate) != int(source_sample_rate):
-        waveform = torchaudio.functional.resample(waveform, source_sample_rate, int(sample_rate))
-        source_sample_rate = int(sample_rate)
-
-    if num_channels is not None:
-        waveform = _match_channels(waveform, int(num_channels), mode=channel_mode)
-
     if not channels_first:
         waveform = waveform.transpose(0, 1)
 
-    return waveform, source_sample_rate
+    return waveform, sample_rate
 
 
 def _ensure_channels_first(waveform: Tensor, num_channels_hint: int = 0):
@@ -178,29 +169,3 @@ def _ensure_channels_first(waveform: Tensor, num_channels_hint: int = 0):
     if waveform.size(1) <= 8 and waveform.size(0) > waveform.size(1):
         return waveform.transpose(0, 1)
     return waveform
-
-
-def _match_channels(waveform: Tensor, num_channels: int, *, mode: str = "average"):
-    if waveform.ndim != 2:
-        raise ValueError(f"Expected `(channels, time)`, got shape={tuple(waveform.shape)}")
-    if num_channels <= 0:
-        raise ValueError("`num_channels` must be positive.")
-
-    cur = waveform.size(0)
-    if cur == num_channels:
-        return waveform
-
-    if mode not in {"average", "first"}:
-        raise ValueError(f"Unsupported channel_mode={mode}")
-
-    if cur > num_channels:
-        if mode == "average" and num_channels == 1:
-            return waveform.mean(dim=0, keepdim=True)
-        return waveform[:num_channels]
-
-    # cur < num_channels
-    if mode == "average":
-        base = waveform.mean(dim=0, keepdim=True)
-    else:
-        base = waveform[:1]
-    return base.repeat(num_channels, 1)

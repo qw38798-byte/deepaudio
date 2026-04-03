@@ -139,11 +139,14 @@ class SpectralTransform(nn.Module):
                 phase = spectrogram / magnitude.clamp_min(1e-8)
                 return torch.cat([magnitude, phase.real, phase.imag], dim=1)
 
+    def waveform_to_input(self, waveform: Tensor) -> Tensor:
+        return self.spectrogram_to_input(self.stft(waveform))
+
     def output_to_spectrogram(
         self,
         prediction: Tensor,
         *,
-        reference_spectrogram: Tensor,
+        reference_spectrogram: Tensor | None = None,
     ) -> Tensor:
         prediction = self._to_float32(prediction)
         reference_spectrogram = self._to_float32(reference_spectrogram)
@@ -195,6 +198,18 @@ class SpectralTransform(nn.Module):
                 phase = reference_phase * phase_offset
 
                 return phase * magnitude
+
+    def output_to_waveform(
+        self,
+        prediction: Tensor,
+        *,
+        reference_spectrogram: Tensor | None = None,
+    ) -> Tensor:
+       spectrogram = self.output_to_spectrogram(
+           prediction=prediction,
+           reference_spectrogram=reference_spectrogram,
+       )
+       return self.istft(spectrogram)
 
     @staticmethod
     def pack_complex(spectrogram: Tensor) -> Tensor:

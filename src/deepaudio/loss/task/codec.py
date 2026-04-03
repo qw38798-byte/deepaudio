@@ -3,8 +3,9 @@ Audio codec reconstruction loss factories and presets.
 """
 from enum import StrEnum, auto
 
-from deepaudio.protocol.loss import MultipleLoss, SingleLossType
+from deepaudio.protocol.loss import SingleLossType
 
+from ..multiple import MultipleLoss
 from ..single import SDRLoss
 from ..multiple.spectral import MultiScaleSTFTLoss, MultiScaleMelLoss
 

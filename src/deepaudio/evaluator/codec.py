@@ -112,8 +112,8 @@ class CodecEvaluator(nn.Module):
         metric = dict(
             mel=self.mel_distance(input, target),
             stft=self.stft_distance(input, target),
-            si_snr=self.si_sdr(input, target).mean(),
-            sdr=self.sdr(input, target).mean(),
+            si_snr=-self.si_sdr(input, target).mean(), #
+            sdr=-self.sdr(input, target).mean(),
         )
         return metric
 
