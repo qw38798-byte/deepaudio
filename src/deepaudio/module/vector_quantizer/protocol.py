@@ -72,15 +72,15 @@ class VectorQuantizer(Protocol):
 
     def indices_to_probs(self, indices: Tensor) -> Tuple[Tensor, Tensor]: ...
 
-    def snap_codes(self, codes: Tensor) -> Tensor:
+    def round_to_codes(self, continuous_codes: Tensor) -> Tensor:
         """
-        Snap near-quantized codes to the nearest valid codes.
+        Round continuous values to nearest discrete codebook vectors.
 
         Args:
-            codes (Tensor): Tensor shaped like codes, with values close to valid codes.
+            continuous_codes (Tensor): Continuous values close to valid codebook vectors.
 
         Returns:
-            Tensor: Snapped codes
+            Tensor: Precise discrete codebook vectors on the quantization grid
         """
         ...
 
