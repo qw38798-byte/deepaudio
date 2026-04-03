@@ -34,10 +34,6 @@ class FSQConfig:
 
         self.expert_type = str(self.expert_type)
 
-        # Backward compatibility aliases
-        self.hidden_size = self.input_dim
-        self.num_levels_per_codebook = self.levels_per_codebook
-
 
 class FiniteScalarQuantizer(nn.Module):
     """

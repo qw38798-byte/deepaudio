@@ -20,7 +20,7 @@ class Config:
     # Legacy field name kept for backward compatibility. Prefer `experts_per_stage`.
     experts_list: Tuple[int, ...] = (8, 8, 8, 8, 8, 8)
     num_codebooks: int = 64
-    num_levels_per_codebook: Tuple[int, ...] = (5, 5, 5, 5) # corresponding to (-1, -0.5, 0, 0.5, 1)
+    levels_per_codebook: Tuple[int, ...] = (5, 5, 5, 5) # corresponding to (-1, -0.5, 0, 0.5, 1)
     # TA
     # Legacy field name kept for backward compatibility. Prefer `reference_num_frames`.
     resolution: int = 2048
@@ -162,8 +162,8 @@ class Quantizer(FiniteScalarQuantizer):
     def __init__(self, config: Config):
 
         super().__init__(FSQConfig(
-            hidden_size=config.hidden_channels[-1],
+            input_dim=config.hidden_channels[-1],
             num_codebooks=config.num_codebooks,
-            num_levels_per_codebook=config.num_levels_per_codebook
+            levels_per_codebook=config.num_levels_per_codebook
         ))
 # EOF

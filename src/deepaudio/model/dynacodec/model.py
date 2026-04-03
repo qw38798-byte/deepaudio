@@ -79,7 +79,7 @@ class DynaCodec(nn.Module, Codec):
 
     @property
     def hidden_size(self):
-        return self.quantizer.hidden_size
+        return self.quantizer.input_dim
 
     @property
     def codebook_size(self):
