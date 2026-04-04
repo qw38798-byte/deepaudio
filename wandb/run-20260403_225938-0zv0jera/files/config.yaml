@@ -1,0 +1,30 @@
+_wandb:
+    value:
+        cli_version: 0.25.0
+        e:
+            ccleyorql2nwzxxe1ct5a6pyz0arb3zn:
+                email: yinzhu269@gmail.com
+                executable: /home/zhuyin/miniconda3/envs/py312/bin/python
+                git:
+                    commit: 546ac0070bda3af325fee4989396020beeae09b0
+                    remote: git@github.com:rookiejune/deepaudio.git
+                host: 125.pami.group
+                os: Linux-6.17.0-14-generic-x86_64-with-glibc2.39
+                program: <stdin>
+                python: CPython 3.12.13
+                root: /home/zhuyin/deepaudio
+                startedAt: "2026-04-03T14:59:38.613757Z"
+                writerId: ccleyorql2nwzxxe1ct5a6pyz0arb3zn
+        m: []
+        python_version: 3.12.13
+        t:
+            "3":
+                - 2
+                - 13
+                - 16
+            "4": 3.12.13
+            "5": 0.25.0
+            "12": 0.25.0
+            "13": linux-x86_64
+probe:
+    value: true
