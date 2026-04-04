@@ -18,7 +18,7 @@ class MSSLoss(MultipleLoss):
     @classmethod
     def from_preset(
         cls,
-        preset: Preset = Preset.L1_WAV_L1_SP,
+        preset: Preset = Preset.L1_WAV_L1_COMPRESSED_SP,
         sample_rate: int = 44100,
         **multiple_loss_kwargs
     ):

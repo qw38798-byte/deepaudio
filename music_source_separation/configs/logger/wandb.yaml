@@ -1,5 +1,0 @@
-_target_: lightning.pytorch.loggers.WandbLogger
-entity: yinzhu269-fudan-university
-project: ${experiment.project}
-name: ${experiment.name}
-save_dir: ${experiment.workspace}

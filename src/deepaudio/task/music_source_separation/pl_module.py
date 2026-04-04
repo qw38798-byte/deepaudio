@@ -18,7 +18,7 @@ class MusicSourceSeparation(LightningModuleAdapter):
     loss_fn: MultipleLoss
     def __init__(
         self,
-        loss_preset: MSSPreset = MSSPreset.L1_WAV_L1_SP,
+        loss_preset: MSSPreset = MSSPreset.L1_WAV_L1_COMPRESSED_SP,
         model_or_dict: Separator = None,
         **lightning_module_kwargs
     ):

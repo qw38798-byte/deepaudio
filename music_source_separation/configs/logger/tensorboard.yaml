@@ -1,4 +1,0 @@
-_target_: lightning.pytorch.loggers.TensorBoardLogger
-save_dir: ${experiment.workspace}
-name: ${experiment.project}
-version: ${experiment.name}

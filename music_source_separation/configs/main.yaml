@@ -1,7 +1,0 @@
-defaults:
-    - template
-    - data_module: musdb_hq
-    - model: clasp/baseline
-    - task: music_source_separation
-    - _self_
-# EOF

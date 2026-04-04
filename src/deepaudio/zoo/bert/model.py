@@ -7,11 +7,14 @@ from deepaudio.protocol.model import LLM
 
 
 class BERT(nn.Module, LLM):
-    def __init__(self,):
+    def __init__(
+        self,
+        version: str = "bert-base-uncased",
+    ):
         super().__init__()
 
-        self.tokenizer = BertTokenizer.from_pretrained('google-bert/bert-base-uncased')
-        self.model = BertModel.from_pretrained("google-bert/bert-base-uncased")
+        self.tokenizer = BertTokenizer.from_pretrained(f'google-bert/{version}')
+        self.model = BertModel.from_pretrained(f"google-bert/{version}")
         self._device_buffer = nn.Buffer(torch.zeros())
 
     @property

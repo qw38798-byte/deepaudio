@@ -1,3 +1,0 @@
-_target_: deepaudio.task.music_source_separation.MusicSourceSeparation
-loss_preset: l1_wav_l1_sp
-enable_compile: true
