@@ -181,18 +181,21 @@ class FiniteScalarQuantizer(nn.Module):
             codes = rearrange(codes, "... c d -> ... (c d)")
         return codes
 
-    def snap_codes(self, codes: Tensor) -> Tensor:
+    def round_to_codes(self, continuous_codes: Tensor) -> Tensor:
         """
-        Snap near-quantized codes to the nearest valid discrete level.
+        Round continuous values to nearest discrete codebook vectors.
+
+        This method snaps near-quantized continuous values to the exact discrete
+        codebook vectors on the quantization grid in [-1, 1].
 
         Args:
-            codes (Tensor): Tensor shaped like codes, with values close to valid levels.
+            continuous_codes: Continuous values close to valid codebook vectors in [-1, 1]
 
         Returns:
-            Tensor: Snapped codes on the discrete grid in [-1, 1].
+            Precise discrete codebook vectors on the quantization grid
         """
         half_width = self._levels // 2
-        quantized = (codes * half_width).round()
+        quantized = (continuous_codes * half_width).round()
         return quantized / half_width
 
     def codes_to_indices(self, codes: Tensor) -> Tensor:

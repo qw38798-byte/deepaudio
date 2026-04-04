@@ -4,6 +4,9 @@
 # Python cache
 __pycache__/
 *.py[cod]
+.ipython
+.jupter_config
+.jupyter_*
 
 # Virtual envs
 .venv/
@@ -13,7 +16,7 @@ env/
 # Personal
 notebook/
 tutorial
-local_env.sh
+local_env*.sh
 .env
 .env.*
 *.pem
@@ -41,3 +44,7 @@ src/deepaudio/data_module/meta/assets/show.ipynb
 src/deepaudio/datasets/urban/examples/*.wav
 src/deepaudio/datasets/jamendo/raw_30s.tsv
 src/deepaudio/utils/helper/test.ipynb
+
+# Local notebook/session state
+.ipython/
+.jupyter_config/
