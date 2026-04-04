@@ -33,7 +33,7 @@ class DynaCodec(nn.Module, Codec):
         return self.decoder(quantized_latents)
 
     def forward(self, waveform: Tensor):
-        return self.decode(self.encode(waveform).z)
+        return self.decode(self.encode(waveform).quantized_latents)
 
     def latents_to_codes(self, latents: Tensor):
         return self.quantizer.latents_to_codes(latents)
@@ -57,13 +57,8 @@ class DynaCodec(nn.Module, Codec):
         return self.quantizer.logits_to_mask(logits)
 
     @property
-    def num_levels(self):
-        return self.quantizer.num_
-
-    @property
-    def num(self):
-        # Backward-compatible alias. Prefer `num_levels`.
-        return self.num_levels
+    def levels_per_codebook(self):
+        return self.quantizer.levels_per_codebook
 
     @property
     def num_codebooks(self):

@@ -9,8 +9,10 @@ from fla.layers.utils import pad_input, unpad_input
 from fla.modules import RMSNorm, RotaryEmbedding
 from fla.ops.utils.index import prepare_lens_from_mask
 
+from deepaudio.protocol.module.attention import Cache
+
+
 from .kernel import get_kernel, resolve_backend, KernelBackend
-from .protocol import Cache
 
 
 class Attention(nn.Module):

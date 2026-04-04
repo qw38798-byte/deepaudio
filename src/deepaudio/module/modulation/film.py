@@ -1,12 +1,13 @@
 from torch import nn, Tensor
 
+from .mixin import AttnAlignMixin
+from .types import AlignMode
+
 from ..norm import NormType, Norm
 from ..projector import Projector
 
-from .mixin import AlignMixin
 
-
-class FiLM(nn.Module, AlignMixin):
+class FiLM(nn.Module, AttnAlignMixin):
     """ Origin: https://arxiv.org/abs/1709.07871
     
     FiLM variant with two enhancements over the standard formulation:
@@ -17,21 +18,17 @@ class FiLM(nn.Module, AlignMixin):
         self,
         hidden_size: int,
         norm_type: NormType = NormType.LAYER,
-        use_attention: bool = False,
-        **attn_kwargs,
+        align_mode: AlignMode = AlignMode.ATTN,
+        **align_kwargs,
     ):
         super().__init__()
 
         self.cond_proj = nn.LazyLinear(hidden_size)
 
-        if use_attention:
-            self.aligner = self.create_attns_for_alignment(
-                hidden_size=hidden_size,
-                norm_type=norm_type,
-                **attn_kwargs
-            )
-        else:
-            self.aligner = None
+        self.align_modules = self.create_align_modules(
+            hidden_size=hidden_size,
+            **align_kwargs,
+        )
 
         self.out_proj = Projector.from_kwargs(
             in_features=hidden_size,
