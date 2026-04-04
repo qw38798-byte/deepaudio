@@ -48,3 +48,6 @@ src/deepaudio/utils/helper/test.ipynb
 # Local notebook/session state
 .ipython/
 .jupyter_config/
+
+# Weights & Biases
+wandb/
