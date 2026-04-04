@@ -15,19 +15,19 @@ class FSQConfig:
     """Finite Scalar Quantization configuration.
 
     Args:
-        hidden_size: Input dimension size.
-        num_levels_per_codebook: Quantization levels per dimension. Defaults to power=16 config.
+        input_dim: Input dimension size (formerly hidden_size).
+        levels_per_codebook: Quantization levels per dimension. Defaults to power=16 config.
         num_codebooks: Number of parallel codebooks.
         expert_type: Expert type for projector.
     """
-    hidden_size: int
-    num_levels_per_codebook: Optional[Tuple[int]] = None
+    input_dim: int
+    levels_per_codebook: Optional[Tuple[int]] = None
     num_codebooks: int = 64
     expert_type: ExpertType = None
 
     def __post_init__(self):
-        if self.num_levels_per_codebook is None:
-            self.num_levels_per_codebook = default_num_levels_per_codebook(16)
+        if self.levels_per_codebook is None:
+            self.levels_per_codebook = default_num_levels_per_codebook(16)
 
         if self.expert_type is None:
             self.expert_type = ExpertType.LINEAR
@@ -55,7 +55,7 @@ class FiniteScalarQuantizer(nn.Module):
         - Discretize: Rounds to nearest integer with straight-through gradient
 
     Example:
-        >>> quantizer = FiniteScalarQuantizer(dim=512, level_list=(8, 8, 8, 5, 5, 5))
+        >>> quantizer = FiniteScalarQuantizer(input_dim=512, levels_per_codebook=(8, 8, 8, 5, 5, 5))
         >>> x = torch.randn(32, 512)  # Batch of 32 samples, dim 512
         >>> quantized, indices, codes = quantizer(x)
     """
@@ -72,17 +72,17 @@ class FiniteScalarQuantizer(nn.Module):
             config = FSQConfig()
 
         self.config = config
-        self.num_levels_per_codebook = config.num_levels_per_codebook
+        self.levels_per_codebook = config.levels_per_codebook
 
         # Precompute basis for index calculation (cumulative product of levels)
         self._basis = nn.Buffer(torch.cumprod(
-            torch.tensor([1, *self.num_levels_per_codebook[:-1]]), dim=0,
+            torch.tensor([1, *self.levels_per_codebook[:-1]]), dim=0,
             dtype=torch.int
         ))
 
         # Precompute quantization parameters
-        self.offset_list = [0 if level % 2 else 0.5 for level in self.num_levels_per_codebook]
-        self._levels = nn.Buffer(torch.tensor(self.num_levels_per_codebook, dtype=torch.int))
+        self.offset_list = [0 if level % 2 else 0.5 for level in self.levels_per_codebook]
+        self._levels = nn.Buffer(torch.tensor(self.levels_per_codebook, dtype=torch.int))
         # (1 - eps) enforces the range to be smaller than (-half_l , half_l)
         # it is for avoiding areas with little gradients
         self._half_levels = nn.Buffer((self._levels - 1) * (1 - self.eps) / 2)
@@ -91,23 +91,23 @@ class FiniteScalarQuantizer(nn.Module):
         self._shifts = nn.Buffer((self._offsets / self._half_levels).tan())
         self._level_mask = None
 
-        self.dim = config.hidden_size
+        self._input_dim = config.input_dim
         self.num_codebooks = config.num_codebooks
 
         # Determine if projection is needed
-        effect_dim = len(self.num_levels_per_codebook) * self.num_codebooks
-        self.use_project = (self.dim != effect_dim)
+        effect_dim = len(self.levels_per_codebook) * self.num_codebooks
+        self.use_project = (self._input_dim != effect_dim)
 
         if self.use_project:
             self.project_in = Projector.from_kwargs(
-                in_features=self.dim,
+                in_features=self._input_dim,
                 out_features=effect_dim,
                 expert_type=config.expert_type,
                 **projector_kwargs
             )
             self.project_out = Projector.from_kwargs(
                 in_features=effect_dim,
-                out_features=self.dim,
+                out_features=self._input_dim,
                 expert_type=config.expert_type,
                 **projector_kwargs
             )
@@ -249,7 +249,7 @@ class FiniteScalarQuantizer(nn.Module):
             probs: (..., num_codebooks, codebook_dim, L)
         """
         level_indices = self.indices_to_levels(indices)  # (..., c, d)
-        level = max(self.num_levels_per_codebook)
+        level = max(self.levels_per_codebook)
         level_values = torch.arange(level, device=level_indices.device)
         dist = (level_indices.unsqueeze(-1) - level_values) ** 2
         probs = torch.softmax(-dist / tau, dim=-1)
@@ -296,36 +296,37 @@ class FiniteScalarQuantizer(nn.Module):
     @classmethod
     def from_kwargs(
         cls,
-        hidden_size: int,
-        level_list: Optional[List[int]] = None,
+        input_dim: int,
+        levels_per_codebook: Optional[List[int]] = None,
         num_codebooks: int = 1,
         expert_type: Optional[ExpertType] = ExpertType.LINEAR,
         **projector_kwargs,
     ):
         config = FSQConfig(
-            hidden_size,
-            num_levels_per_codebook=level_list,
+            input_dim,
+            levels_per_codebook=levels_per_codebook,
             num_codebooks=num_codebooks,
             expert_type=expert_type,
         )
         return cls(config, **projector_kwargs)
 
     @property
-    def hidden_size(self):
-        return self.config.hidden_size
+    def input_dim(self) -> int:
+        """Input feature dimension."""
+        return self._input_dim
 
     @property
     def codebook_size(self):
-        return max(self.num_levels_per_codebook)
+        return max(self.levels_per_codebook)
 
     @property
     def codebook_dim(self) -> int:
-        return len(self.num_levels_per_codebook)
+        return len(self.levels_per_codebook)
 
     def _is_levels(self, indices: Tensor):
         return (
             indices.ndim == 4 # B T K C
-            and indices.size(-1) == len(self.num_levels_per_codebook)
+            and indices.size(-1) == len(self.levels_per_codebook)
             and indices.size(-2) == self.num_codebooks
         )
 
@@ -353,7 +354,7 @@ def default_num_levels_per_codebook(power: Literal[8, 10, 12, 14, 16]) -> Tuple[
         ValueError: If the specified power is not supported.
 
     Examples:
-        >>> default_level_list(8)
+        >>> default_num_levels_per_codebook(8)
         (8, 6, 5)  # Total combinations: 8*6*5 = 240 ≈ 2^8
     """
     match power:

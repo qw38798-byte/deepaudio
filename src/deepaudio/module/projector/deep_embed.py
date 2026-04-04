@@ -1,5 +1,15 @@
+from dataclasses import dataclass
+
 import torch
 from torch import nn, Tensor
+
+
+@dataclass
+class DeepEmbedConfig:
+    # embedding_dim
+    num_embeddings: int | None = None
+    num_groups: int | None = None
+    padding_idx: int | None = None
 
 
 class DeepEmbed(nn.Module):
@@ -13,8 +23,8 @@ class DeepEmbed(nn.Module):
 
     def  __init__(
         self,
-        num_embeddings: int,
         embedding_dim: int,
+        num_embeddings: int,
         num_groups: int | None = None,
         padding_idx: int | None = None,
     ):

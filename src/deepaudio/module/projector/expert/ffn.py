@@ -8,7 +8,7 @@ from deepaudio.module import ActType, Act, NormType, Norm
 
 from .types import ExpertType
 from .registry import ExpertRegistry
-from ..deep_embed import DeepEmbed
+from ..deep_embed import DeepEmbed, DeepEmbedConfig
 
 
 _MIN_DEEPEMBED_DIMS = 64
@@ -54,6 +54,7 @@ class LazyLinear(nn.LazyLinear): ...
 
 @ExpertRegistry.register(ExpertType.FFN)
 class FFN(nn.Module):
+    _EXPANSION = 4
     """
     This class implements a flexible feed-forward neural network that can be configured
     with various numbers of layers, activation functions, and normalization schemes.
@@ -76,9 +77,7 @@ class FFN(nn.Module):
         dropout: Optional[float] = None,
         weight_norm: bool = False,
         # Deep Embedding
-        num_embeddings: int = None,
-        num_groups: int = None,
-        padding_idx: int | None = None,
+        deep_embed_config: DeepEmbedConfig = None,
         deep_embed_level: int = 0,
     ):
         if dim_feedforward is None:
@@ -92,7 +91,7 @@ class FFN(nn.Module):
             out_features
         )
 
-        self.use_deep_embed = num_embeddings is not None
+        self.deep_embed_config = deep_embed_config
         self.deep_embed_level = deep_embed_level
 
         layers = []
@@ -119,13 +118,13 @@ class FFN(nn.Module):
                 layer = linear
 
             if self.use_deep_embed and ind == deep_embed_level:
-                embedding_dim = dim_out // num_groups
+                embedding_dim = dim_out // deep_embed_config.num_groups
                 embedding_dim = max(embedding_dim, _MIN_DEEPEMBED_DIMS)
                 self.deep_embed = DeepEmbed(
-                    num_embeddings=num_embeddings,
+                    num_embeddings=deep_embed_config.num_embeddings,
                     embedding_dim=dim_out,
-                    num_groups=num_groups,
-                    padding_idx=padding_idx,
+                    num_groups=deep_embed_config.num_groups,
+                    padding_idx=deep_embed_config.padding_idx,
                 )
 
             layers.append(layer)
@@ -133,6 +132,10 @@ class FFN(nn.Module):
         self.layers = nn.ModuleList(layers)
 
         self.reset_parameters()
+
+    @property
+    def use_deep_embed(self):
+        return self.deep_embed_config is not None
 
     def forward(self, x: Tensor, indices: Tensor = None) -> Tensor:
         for i, layer in enumerate(self.layers):

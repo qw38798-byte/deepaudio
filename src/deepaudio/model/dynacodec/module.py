@@ -11,54 +11,31 @@ from deepaudio.module.dynamic_conv import DynamicConv1d, DynamicConvTranspose1d,
 class Config:
     in_channels: int = 2
     sample_rate: int = 44100
-    # Legacy field name kept for backward compatibility. Prefer `base_channels`.
-    dim: int = 64
-    # Legacy field name kept for backward compatibility. Prefer `hidden_channels`.
-    hiddens_list: Tuple[int, ...] = (128, 256, 512, 768, 1024, 1024)
-    # Legacy field name kept for backward compatibility. Prefer `strides`.
-    stride_list: Tuple[int, ...] = (2, 2, 2, 4, 4, 4)
-    # Legacy field name kept for backward compatibility. Prefer `experts_per_stage`.
-    experts_list: Tuple[int, ...] = (8, 8, 8, 8, 8, 8)
+
+    # Architecture
+    base_channels: int = 64
+    hidden_channels: Tuple[int, ...] = (128, 256, 512, 768, 1024, 1024)
+    strides: Tuple[int, ...] = (2, 2, 2, 4, 4, 4)
+    experts_per_stage: Tuple[int, ...] = (8, 8, 8, 8, 8, 8)
+
+    # Quantization
     num_codebooks: int = 64
-    num_levels_per_codebook: Tuple[int, ...] = (5, 5, 5, 5) # corresponding to (-1, -0.5, 0, 0.5, 1)
-    # TA
-    # Legacy field name kept for backward compatibility. Prefer `reference_num_frames`.
-    resolution: int = 2048
+    levels_per_codebook: Tuple[int, ...] = (5, 5, 5, 5)
+
+    # Temporal aggregation
+    reference_num_frames: int = 2048
+
     # Router && ADT
     strategy: Literal["std", "var", "range"] = "std"
     betas: Tuple[float, float, float] = (0.9, 0.999, 0.999)
     prior_strength: Optional[int] = None
     minka_iters: int = 0
     temperature: Literal["log1p", "log"] = "log1p"
-    disabled: bool = False #! Only for comparison
+    disabled: bool = False
     dropout: Optional[float] = None
-    # Legacy field name kept for backward compatibility. Prefer `groups_per_stage`.
-    groups_list: Tuple[int, ...] = (1, 1, 1, 1, 1, 1)
+    groups_per_stage: Tuple[int, ...] = (1, 1, 1, 1, 1, 1)
     weight_norm: bool = False
 
-    @property
-    def base_channels(self) -> int:
-        return self.dim
-
-    @property
-    def hidden_channels(self) -> Tuple[int, ...]:
-        return self.hiddens_list
-
-    @property
-    def strides(self) -> Tuple[int, ...]:
-        return self.stride_list
-
-    @property
-    def experts_per_stage(self) -> Tuple[int, ...]:
-        return self.experts_list
-
-    @property
-    def groups_per_stage(self) -> Tuple[int, ...]:
-        return self.groups_list
-
-    @property
-    def reference_num_frames(self) -> int:
-        return self.resolution
 
 
 class Encoder(nn.Sequential):
@@ -162,8 +139,8 @@ class Quantizer(FiniteScalarQuantizer):
     def __init__(self, config: Config):
 
         super().__init__(FSQConfig(
-            hidden_size=config.hidden_channels[-1],
+            input_dim=config.hidden_channels[-1],
             num_codebooks=config.num_codebooks,
-            num_levels_per_codebook=config.num_levels_per_codebook
+            levels_per_codebook=config.levels_per_codebook
         ))
 # EOF

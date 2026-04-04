@@ -33,7 +33,7 @@ class DynaCodec(nn.Module, Codec):
         return self.decoder(quantized_latents)
 
     def forward(self, waveform: Tensor):
-        return self.decode(self.encode(waveform).z)
+        return self.decode(self.encode(waveform).quantized_latents)
 
     def latents_to_codes(self, latents: Tensor):
         return self.quantizer.latents_to_codes(latents)
@@ -41,8 +41,8 @@ class DynaCodec(nn.Module, Codec):
     def project_codes(self, codes):
         return self.quantizer.project_codes(codes)
 
-    def snap_codes(self, codes):
-        return self.quantizer.snap_codes(codes)
+    def round_to_codes(self, continuous_codes):
+        return self.quantizer.round_to_codes(continuous_codes)
 
     def indices_to_codes(self, indices):
         return self.quantizer.indices_to_codes(indices)
@@ -79,7 +79,7 @@ class DynaCodec(nn.Module, Codec):
 
     @property
     def hidden_size(self):
-        return self.quantizer.hidden_size
+        return self.quantizer.input_dim
 
     @property
     def codebook_size(self):
