@@ -11,6 +11,7 @@ from deepaudio.optim.optimizer import OptimizerConfigRegistry
 from deepaudio.optim.scheduler import SchedulerConfigRegistry, SequentialSchedulerConfig
 from deepaudio.model.helper import LoadModelResult
 from deepaudio.lightning import LightningModule
+from deepaudio.framework.flow_matching import ContinuousFlowMatching
 
 from deepaudio.lightning.mixin import CallbackMixin, OptimMixin, LogMixin
 
@@ -40,6 +41,8 @@ class SoundFlow(LightningModule):
         self.freeze_module(self.audio_model)
 
         self.flow_model = flow_model
+
+        self.flow_matching = ContinuousFlowMatching()
 
     def generation_step(self, batch, *_):
         audio, text = batch

@@ -23,7 +23,7 @@ class AudioModel(Model[T]):
 
 
 class FlowModel(Model[T]):
-    def forward(self, x: Tensor, t: Tensor, *, condition: Tensor) -> Tensor:
+    def forward(self, x: Tensor, t: Tensor, **model_extras) -> Tensor:
         ...
 
 

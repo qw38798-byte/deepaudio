@@ -37,10 +37,31 @@ class TaskAwareCollateFn:
             for source in SOURCES
         }
 
+    def _for_text_to_audio(self, sample_list: list[Bundle]):
+        # Each sample is assumed to be:
+        # waveform = ...
+        # schema = SampleSchema.MIXTURE
+        # metadata = {
+        #   "caption": "...",
+        #   ...
+        # }
+        # Returns: waveforms, captions
+        waveforms = []
+        captions = []
+        for sample in sample_list:
+            assert sample.schema == SampleSchema.MIXTURE
+            assert sample.waveform.ndim == 2, f"Waveform must be 2D (num_channels, num_samples), got {sample.waveform.shape}"
+            waveforms.append(sample.waveform)
+            captions.append(sample.metadata[MetadataKey.CAPTION])
+
+        return torch.stack(waveforms), captions
+
     def __call__(self, sample_list: tuple[Bundle]):
         match self.task_type:
             case TaskType.MUSIC_SOURCE_SEPARATION:
                 return self._for_music_source_separation(sample_list)
+            case TaskType.TEXT_TO_AUDIO:
+                return self._for_text_to_audio(sample_list)
             case _:
                 raise ValueError(f"Unknown task type: {self.task_type}")
 # EOF

@@ -8,6 +8,13 @@ PLATFORM_DEPENDENCY_MARKERS = {
     "triton": "platform_system == 'Linux'",
     "flash-linear-attention": "platform_system == 'Linux'",
 }
+OPTIONAL_REQUIREMENTS = {
+    "stable-codec": [
+        "alias_free_torch",
+        "k_diffusion",
+        "x-transformers",
+    ],
+}
 
 
 def read_requirements() -> list[str]:
@@ -21,16 +28,20 @@ def read_requirements() -> list[str]:
     return requirements
 
 
+def apply_platform_marker(requirement: str) -> str:
+    marker = PLATFORM_DEPENDENCY_MARKERS.get(requirement)
+    if marker is None:
+        return requirement
+    return f"{requirement}; {marker}"
+
+
 def build_requirements() -> tuple[list[str], dict[str, list[str]]]:
     requirements = read_requirements()
-    install_requires = []
-    for requirement in requirements:
-        marker = PLATFORM_DEPENDENCY_MARKERS.get(requirement)
-        if marker is not None:
-            install_requires.append(f"{requirement}; {marker}")
-        else:
-            install_requires.append(requirement)
-    extras_require: dict[str, list[str]] = {}
+    install_requires = [apply_platform_marker(requirement) for requirement in requirements]
+    extras_require = {
+        name: [apply_platform_marker(requirement) for requirement in requirements]
+        for name, requirements in OPTIONAL_REQUIREMENTS.items()
+    }
     return install_requires, extras_require
 install_requires, extras_require = build_requirements()
 

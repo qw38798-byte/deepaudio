@@ -24,6 +24,7 @@ class SubsetName(StrEnum):
 
 class TaskType(StrEnum):
     MUSIC_SOURCE_SEPARATION = auto()
+    TEXT_TO_AUDIO = auto()
     CONDITIONAL_SOURCE_SEPARATION = auto()
     AUDIO_TAGGING = auto()
 

@@ -77,11 +77,25 @@ source local_env.sh
 pip install -e .
 ```
 
+如果你需要 `stable_codec` 相关能力，再额外安装可选依赖：
+
+```bash
+pip install -e ".[stable-codec]"
+```
+
+这个 extra 会拉入 `k_diffusion` / `dctorch`，当前会要求 `numpy < 2`。如果你原环境是 `numpy 2.x`，安装该 extra 时 `pip` 可能会自动降级 `numpy`。
+
 如果你想先装 requirements，也可以：
 
 ```bash
 pip install -r requirements.txt
 pip install -e .
+```
+
+如果你走这条路径但又需要 `stable_codec`，就在最后再执行一次：
+
+```bash
+pip install -e ".[stable-codec]"
 ```
 
 如果你需要 `onnx` / `onnxruntime` 相关能力，建议单独用 conda 安装，而不是交给 `pip`：
@@ -97,6 +111,7 @@ pip install -e .
 ```
 
 只有在你确实需要 `onnx` 推理或导出相关功能时，再额外执行上面的 conda 安装。
+只有在你确实需要 `stable_codec` 时，再额外安装 `.[stable-codec]`。
 
 一个典型的训练入口在 `main/` 下：
 
