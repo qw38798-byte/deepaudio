@@ -1,4 +1,4 @@
-from .model import Model, AudioModel, ModelName
+from .model import Model, AudioModel, FlowModel, ModelName
 from .codec import Codec, EncodeOutput, VQEncodeOutput as CodecEncodeOutput
 from .separator import Separator
 from .spectral import (

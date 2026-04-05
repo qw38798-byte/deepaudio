@@ -30,3 +30,4 @@ flow_matching
 
 # data preprocess
 lmdb
+yt-dlp

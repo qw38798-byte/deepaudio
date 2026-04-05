@@ -1,7 +1,7 @@
 import warnings
 from dataclasses import asdict, is_dataclass
 
-from torch import Tensor
+from torch import nn, Tensor
 from lightning import pytorch as pl
 
 from deepaudio.protocol.optim import OptimizerConfig, SchedulerConfig, OptimizerType, SchedulerType
@@ -13,7 +13,7 @@ from deepaudio.model.helper import LoadModelResult
 from .mixin import CallbackMixin, OptimMixin, LogMixin
 
 
-class LightningModule(
+class MiniLightningModule(
     CallbackMixin,
     LogMixin,
     OptimMixin,
@@ -27,44 +27,21 @@ class LightningModule(
             CallbackType.LEARNING_RATE_MONITOR,
             CallbackType.SUMMARY,
         ),
-        optimizer_config: OptimizerConfig | None = None,
-        scheduler_config: SchedulerConfig | None = None,
     ):
-        """
-        Initialize the BaseLightningModule.
-
-        Args:
-            tiny_overfit: If True, will only use a tiny fraction of the training set.
-            callback_types: A tuple of CallbackType specifying the callbacks to be used.
-            optimizer_config: Optimizer configuration object.
-            scheduler_config: Scheduler configuration object.
-
-        """
         super().__init__()
-
-        if optimizer_config is None:
-            optimizer_config = OptimizerConfigRegistry.get(OptimizerType.ADAM)(lr=1e-4)
-        if scheduler_config is None:
-            scheduler_config = SequentialSchedulerConfig(
-                scheduler_configs=(
-                    SchedulerConfigRegistry.get(SchedulerType.WARMUP)(),
-                    SchedulerConfigRegistry.get(SchedulerType.COSINE)(),
-                ),
-                milestones=(1_000,),
-            )
 
         self.tiny_overfit = tiny_overfit
         self.callback_types = callback_types
-        self.optimizer_config = optimizer_config
-        self.scheduler_config = scheduler_config
 
         self._callback_kwargs = None
         self._tiny_overfit_batch = None
 
-    def configure_optimizers(self):
-        optimizer = self.create_optimizer(self.parameters())
-        scheduler = self.create_scheduler(optimizer)
-        return self.build_optimizer_config(optimizer, scheduler, name="base")
+    def on_train_batch_start(self, batch, batch_idx: int):
+        if self.tiny_overfit and self._tiny_overfit_batch is None:
+            self._tiny_overfit_batch = _clone_batch(batch)
+            warnings.warn("`tiny_overfit=True`: reusing the first training batch for all train steps.")
+
+        return super().on_train_batch_start(batch, batch_idx)
 
     def on_after_batch_transfer(self, batch, dataloader_idx: int):
         batch = super().on_after_batch_transfer(batch, dataloader_idx)
@@ -73,8 +50,7 @@ class LightningModule(
             return batch
 
         if self._tiny_overfit_batch is None:
-            self._tiny_overfit_batch = _clone_batch(batch)
-            warnings.warn("`tiny_overfit=True`: reusing the first training batch for all train steps.")
+            return batch
 
         return self._tiny_overfit_batch
 
@@ -104,6 +80,50 @@ class LightningModule(
                 "unexpected_keys": result.unexpected_keys,
             }
         })
+
+    @staticmethod
+    def freeze_module(module: nn.Module):
+        for param in module.parameters():
+            param.requires_grad = False
+
+
+class LightningModule(MiniLightningModule):
+    def __init__(
+        self,
+        optimizer_config: OptimizerConfig | None = None,
+        scheduler_config: SchedulerConfig | None = None,
+        **lightning_kwargs
+    ):
+        """
+        Initialize the BaseLightningModule.
+
+        Args:
+            tiny_overfit: If True, will only use a tiny fraction of the training set.
+            callback_types: A tuple of CallbackType specifying the callbacks to be used.
+            optimizer_config: Optimizer configuration object.
+            scheduler_config: Scheduler configuration object.
+
+        """
+        super().__init__(**lightning_kwargs)
+
+        if optimizer_config is None:
+            optimizer_config = OptimizerConfigRegistry.get(OptimizerType.ADAM)(lr=1e-4)
+        if scheduler_config is None:
+            scheduler_config = SequentialSchedulerConfig(
+                scheduler_configs=(
+                    SchedulerConfigRegistry.get(SchedulerType.WARMUP)(),
+                    SchedulerConfigRegistry.get(SchedulerType.COSINE)(),
+                ),
+                milestones=(1_000,),
+            )
+
+        self.optimizer_config = optimizer_config
+        self.scheduler_config = scheduler_config
+
+    def configure_optimizers(self):
+        optimizer = self.create_optimizer(self.parameters())
+        scheduler = self.create_scheduler(optimizer)
+        return self.build_optimizer_config(optimizer, scheduler, name="base")
 
 
 def _clone_batch(batch):

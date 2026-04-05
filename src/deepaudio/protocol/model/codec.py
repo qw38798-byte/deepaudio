@@ -4,7 +4,7 @@ from torch import Tensor
 
 from deepaudio.protocol.module import VQEncodeOutput, VectorQuantizer
 
-from .model import Model
+from .model import AudioModel
 
 
 # Only for capability
@@ -24,9 +24,7 @@ class EncodeOutput:
     length: int | None = None
 
 
-class Codec(VectorQuantizer, Model):
-    num_channels: int
-    sample_rate: int
+class Codec(AudioModel):
     quantizer: VectorQuantizer
 
     def encode(self, x: Tensor) -> VQEncodeOutput:

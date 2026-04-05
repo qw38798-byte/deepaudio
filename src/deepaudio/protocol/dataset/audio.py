@@ -3,6 +3,7 @@ from enum import StrEnum, auto
 from typing import Any, Protocol
 
 from torch import Tensor
+from torchaudio.functional import resample
 
 
 class MetadataKey(StrEnum):
@@ -17,6 +18,8 @@ class MetadataKey(StrEnum):
     INDEX = auto()
     SAMPLE_RATE = auto()
     SOURCES = auto()
+    YTID = auto() # Youtube ID
+    ASPECT_LIST = auto()
 
 
 class SampleSchema(StrEnum):
@@ -76,6 +79,45 @@ class AudioDataset(Dataset):
     def get_random_segment(self) -> Tensor:
         """Sample a random audio segment from the dataset."""
         ...
+
+    def _match_channels(self, waveform: Tensor):
+        match waveform.ndim:
+            case 2:
+                channel_dim = 0
+            case 3:
+                channel_dim = 1
+            case _:
+                raise ValueError(
+                    f"Expected waveform to have 2 or 3 dimensions, got {waveform.shape}"
+                )
+
+        if self.num_channels > waveform.shape[channel_dim]:
+              assert waveform.shape[channel_dim] == 1
+              return waveform.repeat(*(1,) * channel_dim, self.num_channels, 1)
+        elif self.num_channels < waveform.shape[channel_dim]:
+              assert self.num_channels == 1
+              return waveform.mean(dim=channel_dim, keepdim=False)
+        return waveform
+
+    def _match_length(self, waveform: Tensor):
+        if self.duration is None:
+            return waveform
+        target_length = int(self.duration * self.sample_rate)
+        if waveform.shape[-1] != target_length:
+            assert target_length <= waveform.shape[-1] <= target_length + 1000, print(target_length, waveform.shape[-1])
+            return waveform[..., :target_length]
+        return waveform
+
+    def _match_sample_rate(self, waveform: Tensor, sample_rate: int):
+        if sample_rate != self.sample_rate:
+            waveform = resample(waveform, sample_rate, self.sample_rate)
+        return waveform
+
+    def _match_waveform(self, waveform: Tensor, sr: int):
+        waveform = self._match_sample_rate(waveform, sr)
+        waveform = self._match_length(waveform)
+        waveform = self._match_channels(waveform)
+        return waveform
 
 
 class NamedAudioDataset(AudioDataset):
