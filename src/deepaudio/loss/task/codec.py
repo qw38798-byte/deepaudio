@@ -95,7 +95,7 @@ class CodecLoss(MultipleLoss):
                     sample_rate=44100,
                     n_fft_list=(2048, 1024, 512, 256, 128, 64, 32),  # 7 scales
                     n_mels_list=(320, 160, 80, 40, 20, 10, 5),         # Corresponding mel bins
-                    single_loss_types=[SingleLossType.LOG_MAG]              # Log-magnitude distance
+                    loss_types=[SingleLossType.LOG_MAG]              # Log-magnitude distance
                 )
                 return cls(
                     loss_modules=[multi_mel],
@@ -109,11 +109,11 @@ class CodecLoss(MultipleLoss):
                     sample_rate=44100,
                     n_fft_list=(2048, 1024, 512, 256, 128, 64, 32),
                     n_mels_list=(320, 160, 80, 40, 20, 10, 5),
-                    single_loss_types=[SingleLossType.LOG_MAG]
+                    loss_types=[SingleLossType.LOG_MAG]
                 )
                 multi_stft = MultiScaleSTFTLoss(
                     n_fft_list=(2048, 1024, 512, 256),  # 4 STFT scales
-                    single_loss_types=[SingleLossType.LOG_MAG]
+                    loss_types=[SingleLossType.LOG_MAG]
                 )
                 si_sdr = SDRLoss()  # Scale-invariant Signal-to-Distortion Ratio
                 return cls(
@@ -126,24 +126,6 @@ class CodecLoss(MultipleLoss):
             # It would need to be defined here if required.
             # case "Balanced":
             #     ... # Custom configuration
-            case PresetType.DYNASEP:
-                multi_mel = MultiScaleMelLoss(
-                    sample_rate=44100,
-                    n_fft_list=(2048, 1024, 512, 256, 128, 64, 32),
-                    n_mels_list=(320, 160, 80, 40, 20, 10, 5),
-                    single_loss_types=[SingleLossType.LOG_MAG]
-                )
-                multi_stft = MultiScaleSTFTLoss(
-                    n_fft_list=(2048, 1024, 512, 256),  # 4 STFT scales
-                    single_loss_types=[SingleLossType.LOG_MAG]
-                )
-                si_sdr = SDRLoss()  # Scale-invariant Signal-to-Distortion Ratio
-                return cls(
-                    loss_modules=[si_sdr, multi_mel, multi_stft],
-                    loss_names=["si_sdr", "multi_mel", "multi_stft"],
-                    loss_weights=[1., 10., 10.],  # Spectral losses are weighted 10x higher
-                    **multiple_loss_kwargs
-                )
             case _:
                 # This handles the situation where an unsupported preset name is provided.
                 raise ValueError(

@@ -98,6 +98,7 @@ class ContinuousFlowMatching(FlowMatchingABC):
         x_0: Tensor,
         n_cols: int = 10,
         nfe: int = 20,
+        verbose: bool = False,
         **model_extras: FlowModelExtras,
     ) -> Tensor:
         """Sample from target distribution using ODE integration.
@@ -110,6 +111,7 @@ class ContinuousFlowMatching(FlowMatchingABC):
             x_0: Source distribution samples
             n_cols: Number of time columns in evaluation grid
             nfe: Number of function evaluations (integration steps)
+            verbose: Whether to print progress during sampling (unused in continuous)
             **model_extras: Additional model inputs (e.g., condition tensor)
 
         Returns:

@@ -7,6 +7,7 @@ class SingleLossType(StrEnum):
     LOG_MAG: str = auto()
     COMPRESSED_SP: str = auto()
     SDR: str = auto()
+    RMSE: str = auto()
 
 
 class MultipleLossType(StrEnum):

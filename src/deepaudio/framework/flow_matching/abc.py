@@ -58,6 +58,7 @@ class FlowMatchingABC(nn.Module):
         x_0: Tensor,
         n_cols: int = 10,
         nfe: int = 20,
+        verbose: bool = False,
         **model_extras: FlowModelExtras,
     ) -> Tensor:
         """Sample from target distribution by integrating the flow ODE.
@@ -67,6 +68,7 @@ class FlowMatchingABC(nn.Module):
             x_0: Source distribution samples
             n_cols: Number of time columns for discrete solver
             nfe: Number of function evaluations (integration steps)
+            verbose: Whether to print progress during sampling
             **model_extras: Additional model inputs (e.g., condition tensor)
 
         Returns:

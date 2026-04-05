@@ -67,3 +67,18 @@ class CompressedSpLoss(nn.Module):
         cos = spectrum.real / mag
         sin = spectrum.imag / mag
         return mag, cos, sin
+
+
+@SingleLossRegistry.register(SingleLossType.RMSE)
+class RMSELoss(nn.Module):
+    def __init__(
+        self,
+        loss_fn: Callable[[Tensor, Tensor], Tensor] = nn.functional.mse_loss
+    ):
+        super().__init__()
+        self.loss_fn = loss_fn
+
+    def forward(self, input: Tensor, target: Tensor):
+        # If inptut and target are complex, RMSE is equivalent to L1
+        assert torch.is_complex(input) and torch.is_complex(target), "If inptut and target are complex, RMSE is equivalent to L1."
+        return torch.sqrt(self.loss_fn(input, target))

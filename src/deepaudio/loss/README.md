@@ -212,7 +212,7 @@ loss 基础设施层。
 - `loss_weights`
   静态权重
 
-- `single_loss_types`
+- `loss_types`
   用来指定某个 spectral loss 内部采用哪些 single loss 类型
 
 ## 新增 loss 时怎么放

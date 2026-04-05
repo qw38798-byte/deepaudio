@@ -31,7 +31,6 @@ class DiscreteFlowMatching(FlowMatchingABC):
         path: ProbPath = MixtureDiscreteProbPath(PolynomialConvexScheduler(n=2.)),
         solver_factory: Callable[..., MixtureDiscreteEulerSolver] = MixtureDiscreteEulerSolver,
         source_distribution: Literal["uniform", "mask"] = "uniform",
-        sample_verbose: bool = False,
         eps: float = 1e-3,
     ):
         super().__init__(
@@ -50,7 +49,6 @@ class DiscreteFlowMatching(FlowMatchingABC):
         self.source_distribution: Literal["uniform", "mask"] = source_distribution
 
         self.loss_fn = MixturePathGeneralizedKL(self.path)
-        self.sample_verbose = sample_verbose
 
         # Avoid t=1 endpoint where some discrete-path terms can become unstable.
         self._eps = eps
@@ -119,6 +117,7 @@ class DiscreteFlowMatching(FlowMatchingABC):
         x_0: Tensor,
         n_cols: int = 10,
         nfe: int = 64,
+        verbose: bool = False,
         **model_extras: FlowModelExtras,
     ) -> Tensor:
         """Sample discrete tokens from target distribution.
@@ -131,6 +130,7 @@ class DiscreteFlowMatching(FlowMatchingABC):
             x_0: Source tokens (long tensor)
             n_cols: Number of time columns in integration grid
             nfe: Number of function evaluations
+            verbose: Whether to print progress during sampling
             **model_extras: Additional model inputs (e.g., condition tensor)
 
         Returns:
@@ -155,7 +155,7 @@ class DiscreteFlowMatching(FlowMatchingABC):
             step_size=1 / nfe,
             time_grid=t,
             return_intermediates=True,
-            verbose=self.sample_verbose,
+            verbose=verbose,
             **model_extras
         )
         return sol

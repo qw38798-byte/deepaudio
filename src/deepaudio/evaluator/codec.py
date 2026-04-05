@@ -33,7 +33,7 @@ class CodecEvaluator(nn.Module):
             sample_rate=44100,
             n_fft_list=n_fft_list,
             n_mels_list=n_mels_list,
-            single_loss_types=[SingleLossType.LOG_MAG],
+            loss_types=[SingleLossType.LOG_MAG],
             normalized=False,
         )
 
@@ -41,7 +41,7 @@ class CodecEvaluator(nn.Module):
         # Using two different FFT sizes for multi-resolution analysis
         self.stft_loss = MultiScaleSTFTLoss(
             n_fft_list=(2048, 512),
-            single_loss_types=[SingleLossType.LOG_MAG],
+            loss_types=[SingleLossType.LOG_MAG],
             normalized=False,
         )
 

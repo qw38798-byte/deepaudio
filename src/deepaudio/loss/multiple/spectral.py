@@ -14,7 +14,7 @@ class STFTLoss(MultipleLoss):
     def __init__(
         self,
         n_fft: int = 2048,
-        single_loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
+        loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
         hop_length: Optional[int] = None,
         **multiple_loss_kwargs,
     ):
@@ -22,10 +22,10 @@ class STFTLoss(MultipleLoss):
         """
         super().__init__(
             loss_modules=[
-                SingleLossRegistry.create(single_loss_type)
-                for single_loss_type in single_loss_types
+                SingleLossRegistry.create(loss_type)
+                for loss_type in loss_types
             ],
-            loss_names=[str(single_loss_type) for single_loss_type in single_loss_types],
+            loss_names=[str(loss_type) for loss_type in loss_types],
             **multiple_loss_kwargs,
         )
         self.stft = Spectrogram(
@@ -47,17 +47,17 @@ class MelLoss(MultipleLoss):
         sample_rate: int = 44100,
         n_fft: int = 2048,
         n_mels: int = 128,
-        single_loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
+        loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
         **multiple_loss_kwargs
     ):
         """ Mel-spectrogram loss.
         """
         super().__init__(
             loss_modules=[
-                SingleLossRegistry.create(single_loss_type)
-                for single_loss_type in single_loss_types
+                SingleLossRegistry.create(loss_type)
+                for loss_type in loss_types
             ],
-            loss_names=[str(single_loss_type) for single_loss_type in single_loss_types],
+            loss_names=[str(loss_type) for loss_type in loss_types],
             **multiple_loss_kwargs
         )
 
@@ -80,7 +80,7 @@ class MultiScaleMelLoss(MultipleLoss):
         sample_rate: int = 44100,
         n_fft_list: Tuple[int, ...] = (2048, 1024, 512, 256, 128, 64, 32),
         n_mels_list: Tuple[int, ...] = (320, 160, 80, 40, 20, 10, 5),
-        single_loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
+        loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
         *,
         mel_loss_kwargs: Optional[dict] = None,
         **multiple_loss_kwargs
@@ -100,7 +100,7 @@ class MultiScaleMelLoss(MultipleLoss):
                     sample_rate=sample_rate,
                     n_fft=n_fft,
                     n_mels=n_mels,
-                    single_loss_types=single_loss_types,
+                    loss_types=loss_types,
                     **mel_loss_kwargs
                 )
                 for n_fft, n_mels in zip(n_fft_list, n_mels_list)
@@ -118,7 +118,7 @@ class MultiScaleSTFTLoss(MultipleLoss):
     def __init__(
         self,
         n_fft_list: Tuple[int, ...] = (2048, 1024, 512, 256),
-        single_loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
+        loss_types: List[SingleLossType] = [SingleLossType.LOG_MAG],
         *,
         stft_loss_kwargs: Optional[dict] = None,
         **multiple_loss_kwargs
@@ -138,7 +138,7 @@ class MultiScaleSTFTLoss(MultipleLoss):
             loss_modules = [
                 STFTLoss(
                     n_fft=n_fft,
-                    single_loss_types=single_loss_types,
+                    loss_types=loss_types,
                     **stft_loss_kwargs
                 )
                 for n_fft in n_fft_list
